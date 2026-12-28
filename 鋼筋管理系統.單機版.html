@@ -1,0 +1,3842 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鋼筋管理計價系統 (Rebar Flow Pro)</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --primary: #1e3a8a;
+  --secondary: #0284c7;
+  --accent: #d97706;
+  --success: #15803d;
+  --danger: #b91c1c;
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #cbd5e1;
+  --border-light: #e2e8f0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 14px; }
+.app-header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+  color: #fff;
+  padding: 16px 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header-title h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.header-title p { font-size: 12px; color: #93c5fd; margin-top: 2px; }
+.header-badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.badge {
+  background: rgba(255,255,255,0.15);
+  padding: 5px 10px;
+  border-radius: 16px;
+  font-size: 12px;
+  border: 1px solid rgba(255,255,255,0.25);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.badge:hover { background: rgba(255,255,255,0.25); }
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  text-decoration: none;
+}
+.btn-primary { background: #2563eb; color: #fff; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-success { background: #16a34a; color: #fff; }
+.btn-success:hover { background: #15803d; }
+.btn-warning { background: #d97706; color: #fff; }
+.btn-warning:hover { background: #b45309; }
+.btn-purple { background: #7c3aed; color: #fff; }
+.btn-purple:hover { background: #6d28d9; }
+.btn-cyan { background: #0284c7; color: #fff; }
+.btn-cyan:hover { background: #0369a1; }
+.btn-secondary { background: #fff; color: #1e293b; border: 1px solid var(--border); }
+.btn-secondary:hover { background: #f1f5f9; }
+.btn-sm { padding: 4px 8px; font-size: 12px; }
+
+.tabs-nav {
+  display: flex;
+  gap: 6px;
+  background: #e2e8f0;
+  padding: 5px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+.tab-btn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.card {
+  background: var(--card-bg);
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.card-header h2 { font-size: 16px; font-weight: 700; color: #1e293b; }
+.card-header .tip { font-size: 12px; color: var(--muted); }
+.card-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-bar {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.filter-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #334155; }
+.filter-item input[type="date"], .filter-item input[type="text"], .filter-item select {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 12px;
+  background: #fff;
+}
+.filter-badge {
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: auto;
+}
+
+/* Contract pills bar (display only) */
+.contract-pills-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+.contract-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 12px;
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+  cursor: default;
+}
+.contract-pill.mat-pill {
+  background: #f0f9ff;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.metric-card {
+  background: #fff;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border-left: 4px solid var(--secondary);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.metric-card.accent { border-left-color: var(--accent); }
+.metric-card.success { border-left-color: var(--success); }
+.metric-card.purple { border-left-color: #8b5cf6; }
+.metric-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.metric-value { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+.metric-sub { font-size: 11px; color: #64748b; margin-top: 2px; line-height: 1.4; }
+
+.table-responsive { width: 100%; overflow-x: auto; border-radius: 6px; border: 1px solid var(--border-light); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+th {
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--border);
+  border-right: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-light);
+  border-right: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+tr:nth-child(even) { background: #f8fafc; }
+tr:hover { background: #f1f5f9; }
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+
+/* Custom cell styling for merged & highlighted columns */
+.col-audit { background: #eff6ff !important; font-weight: 600; }
+.col-min { background: #f0fdf4 !important; color: #166534; font-weight: 700; }
+.col-deduct { color: #b91c1c; font-weight: 600; }
+.table-summary-row { background: #f8fafc; font-weight: 700; border-top: 2px solid var(--border); }
+
+/* Merged cell specific styles */
+.cell-period-subtotal {
+  background: #f0fdf4 !important;
+  color: #166534;
+  font-weight: 700;
+  text-align: right;
+  vertical-align: middle !important;
+  border-left: 2px solid #bbf7d0;
+  border-right: 1px solid #cbd5e1;
+}
+.cell-billed-input {
+  background: #eff6ff !important;
+  color: #1e3a8a;
+  font-weight: 700;
+  text-align: right;
+  vertical-align: middle !important;
+  border-left: 1px solid #bfdbfe;
+  border-right: 1px solid #bfdbfe;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s ease-in-out;
+  min-width: 120px;
+}
+.cell-billed-input:hover {
+  background: #dbeafe !important;
+  box-shadow: inset 0 0 0 2px #2563eb;
+}
+.cell-billed-input .manual-tag {
+  display: block;
+  font-size: 10px;
+  color: #2563eb;
+  font-weight: 600;
+}
+.cell-floor-subtotal {
+  background: #f8fafc !important;
+  color: #0f172a;
+  font-weight: 700;
+  text-align: right;
+  vertical-align: middle !important;
+  border-left: 1px solid #cbd5e1;
+  border-right: 1px solid #cbd5e1;
+}
+.cell-mat-contract {
+  background: #f0f9ff !important;
+  color: #0284c7;
+  font-weight: 700;
+  text-align: right;
+  vertical-align: middle !important;
+  border-left: 1px solid #bae6fd;
+  border-right: 1px solid #bae6fd;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s ease-in-out;
+  min-width: 120px;
+}
+.cell-mat-contract:hover {
+  background: #e0f2fe !important;
+  box-shadow: inset 0 0 0 2px #0284c7;
+}
+.cell-mat-contract .manual-tag {
+  display: block;
+  font-size: 10px;
+  color: #0284c7;
+  font-weight: 600;
+}
+.empty-contract-val {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+/* Modals */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15,23,42,0.6);
+  backdrop-filter: blur(3px);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 850px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+}
+.modal-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8fafc;
+}
+.modal-header h3 { font-size: 16px; font-weight: 700; color: #1e293b; }
+.modal-close { background: transparent; border: none; font-size: 20px; cursor: pointer; color: #94a3b8; }
+.modal-close:hover { color: #1e293b; }
+.modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  background: #f8fafc;
+}
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 12px; font-weight: 600; color: #475569; }
+.form-control {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 13px;
+  color: #1e293b;
+  outline: none;
+}
+.form-control:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 2px rgba(2,132,199,0.15);
+}
+.truck-box { background: #f8fafc; border: 1px solid var(--border-light); border-radius: 6px; padding: 10px; margin-bottom: 8px; }
+.truck-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: 700; }
+
+/* Contract input card inside Period Modal */
+.contract-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  background: #f8fafc;
+  transition: all 0.15s;
+}
+.contract-input-row.focused {
+  background: #eff6ff;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
+}
+
+/* Toast Notification */
+#appToastContainer {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.app-toast {
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+  border-left: 4px solid #10b981;
+  pointer-events: auto;
+  animation: fadeInDown 0.2s ease-out;
+}
+.app-toast.warn { border-left-color: #f59e0b; }
+.app-toast.error { border-left-color: #ef4444; }
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .app-header, .tabs-nav, .btn, .no-print, .filter-bar, .contract-pills-bar { display: none !important; }
+  .card { box-shadow: none; border: none; padding: 0; }
+  .tab-content { display: block !important; page-break-after: always; }
+  .empty-contract-val { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="appToastContainer" class="no-print"></div>
+
+<div class="app-header">
+  <div class="header-title">
+    <h1>🏗️ 鋼筋管理計價系統 <span style="font-size:12px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:12px;">多廠商/多合約專業版</span></h1>
+    <p>業主審核專用：左側實收防弊取小，右側支援同一建案多份綁紮合約、多份鋼筋供料合約分欄並陳與同期合併核算</p>
+  </div>
+  <div class="header-badges">
+    <div class="badge" onclick="openSettingsModal()" title="點擊設定專案資訊">專案: <strong id="disp_project_name">示範工程專案</strong></div>
+    <div class="badge" onclick="openContractManagerModal('mat')" title="點擊管理鋼筋供料廠商與多份合約">🏭 鋼筋廠/合約: <strong id="disp_supplier_name">鋼筋供料商A (合約C01)</strong></div>
+    <div class="badge" onclick="openContractManagerModal('tie')" title="點擊管理綁紮施工包商與多份合約">👷 紮筋包商/合約: <strong id="disp_subcontractor_name">紮筋包商A</strong></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-warning" onclick="resetPeriodAllocation()" title="依據需求：項次1～8合併進第1期，項次9為第2期">🔄 套用期別分配 (項次1~8為第1期)</button>
+    <button class="btn btn-primary" onclick="openAddComponentModal()">➕ 新增進料部位</button>
+    <button class="btn btn-success" onclick="exportCompleteExcel()">📥 匯出 Excel</button>
+    <button class="btn btn-secondary" onclick="window.print()">🖨️ 業主列印</button>
+    <button class="btn btn-secondary" onclick="openBackupModal()">💾 備份/還原</button>
+  </div>
+</div>
+
+<div class="tabs-nav">
+  <button class="tab-btn active" onclick="switchTab('tab-details', event)">🚚 工地進貨統計</button>
+  <button class="tab-btn" onclick="switchTab('tab-tie', event)">👷 鋼筋綁紮請款表 (供業主審核)</button>
+  <button class="tab-btn" onclick="switchTab('tab-material', event)">🏭 鋼筋廠商請款表 (供業主審核)</button>
+</div>
+
+<!-- TAB 3: 工地進貨統計 (原：部位與車趟磅單明細總覽) -->
+<div id="tab-details" class="tab-content active">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>🚚 鋼筋進場部位、車趟與地磅單明細 (工地進貨統計)</h2>
+        <div class="tip">此處為所有數據的原始資料庫。在此新增或修改，各請款總表全自動連動更新！</div>
+      </div>
+    </div>
+
+    <!-- Filter Bar for Tab 3 -->
+    <div class="filter-bar">
+      <div class="filter-item">
+        <label>📅 時間區間：</label>
+        <input type="date" class="f-date-start" onchange="onFilterChange('date_start', this.value)">
+        <span>至</span>
+        <input type="date" class="f-date-end" onchange="onFilterChange('date_end', this.value)">
+      </div>
+      <div class="filter-item">
+        <label>📍 部位位置：</label>
+        <input type="text" class="f-pos-text" placeholder="關鍵字 (如 FS, 樑版...)" oninput="onFilterChange('pos_text', this.value)">
+        <select class="f-floor-select" onchange="onFilterChange('floor_select', this.value)" title="依樓層篩選">
+          <option value="">-- 全部樓層 --</option>
+        </select>
+      </div>
+      <button class="btn btn-sm btn-secondary" onclick="resetFilter()">🔄 重置全部</button>
+      <span class="filter-badge f-stat-badge">顯示 12 筆資料 (統計即時連動)</span>
+    </div>
+
+    <div class="table-responsive">
+      <table id="table-details-list">
+        <thead>
+          <tr>
+            <th class="text-center">項次</th>
+            <th class="text-center">進場日期</th>
+            <th class="text-center">樓層</th>
+            <th>結構位置部位</th>
+            <th class="text-center">車次總數</th>
+            <th class="text-right">出廠單重 (kg)</th>
+            <th class="text-right">過磅實磅 (kg)</th>
+            <th class="text-right col-min">取最小 (kg)</th>
+            <th class="text-right">磅差 (kg)</th>
+            <th class="text-right" title="計算條件：若單一車趟僅有直料與加工料(無彎料)，則計算 直料 - 加工料">加工損耗 (kg)</th>
+            <th class="text-right col-floor-header" style="background:#f1f5f9;color:#334155;" title="依樓層合併儲存格顯示同樓層累計鋼筋重量">樓層鋼筋重量小計 (kg)</th>
+            <th class="text-center no-print">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-details-list"></tbody>
+        <tfoot id="tfoot-details-list">
+          <tr class="table-summary-row">
+            <td colspan="4" class="text-center">合計數據統計結果 (共 <span id="det_total_count">0</span> 筆部位)</td>
+            <td class="text-center" id="det_total_trucks">0 車</td>
+            <td class="text-right" id="det_total_inv">0</td>
+            <td class="text-right" id="det_total_scale">0</td>
+            <td class="text-right col-min" id="det_total_min">0</td>
+            <td class="text-right" id="det_total_diff">0</td>
+            <td class="text-right" id="det_total_fab_loss">0</td>
+            <td class="text-right" id="det_total_floor_wt" style="font-weight:700;">0</td>
+            <td class="no-print"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 1: 鋼筋綁紮請款表 -->
+<div id="tab-tie" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>👷 鋼筋綁紮統計與請款表 (單位：kg)</h2>
+        <div class="tip">專為【業主審核】設計：左側同步展現實收與磅單數量，右側支援多份「綁紮廠商/合約」分欄獨立計價與同期合併</div>
+      </div>
+      <div class="card-header-actions no-print">
+        <button class="btn btn-secondary" onclick="openContractManagerModal('tie', false)">⚙️ 合約(新增/管理)</button>
+      </div>
+    </div>
+
+    <!-- Active Contracts Bar for Tab 1 (Display Only) -->
+    <div class="contract-pills-bar no-print" id="tie-contracts-bar"></div>
+
+    <!-- Filter Bar for Tab 1 -->
+    <div class="filter-bar">
+      <div class="filter-item">
+        <label>📅 時間區間：</label>
+        <input type="date" class="f-date-start" onchange="onFilterChange('date_start', this.value)">
+        <span>至</span>
+        <input type="date" class="f-date-end" onchange="onFilterChange('date_end', this.value)">
+      </div>
+      <div class="filter-item">
+        <label>📍 部位位置：</label>
+        <input type="text" class="f-pos-text" placeholder="關鍵字 (如 FS, 樑版...)" oninput="onFilterChange('pos_text', this.value)">
+        <select class="f-floor-select" onchange="onFilterChange('floor_select', this.value)" title="依樓層篩選">
+          <option value="">-- 全部樓層 --</option>
+        </select>
+      </div>
+      <button class="btn btn-sm btn-secondary" onclick="resetFilter()">🔄 重置全部</button>
+      <span class="filter-badge f-stat-badge">顯示 12 筆資料 (統計即時連動)</span>
+    </div>
+
+    <!-- Summary Metrics for Tab 1 -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">篩選區間出廠重量</div>
+        <div class="metric-value" id="m_tie_inv">0 kg</div>
+        <div class="metric-sub">鋼筋廠出廠單總量</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">篩選區間過磅重量</div>
+        <div class="metric-value" id="m_tie_scale">0 kg</div>
+        <div class="metric-sub">工地地磅實磅總量</div>
+      </div>
+      <div class="metric-card accent">
+        <div class="metric-label">防弊取最小計價總重</div>
+        <div class="metric-value" id="m_tie_min">0 kg</div>
+        <div class="metric-sub">MIN(進貨單, 過磅單) 累計</div>
+      </div>
+      <div class="metric-card purple">
+        <div class="metric-label">包商請收累計總重 (各合約合計)</div>
+        <div class="metric-value" id="m_tie_billed">0 kg</div>
+        <div class="metric-sub" id="m_tie_billed_sub">各期手動申報請款總和</div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table id="table-tie">
+        <thead id="thead-tie"></thead>
+        <tbody id="tbody-tie"></tbody>
+        <tfoot id="tfoot-tie">
+          <tr class="table-summary-row">
+            <td colspan="4" class="text-center">合計 (Total)</td>
+            <td class="text-right col-audit" id="tie_total_inv">0</td>
+            <td class="text-right col-audit" id="tie_total_scale">0</td>
+            <td class="text-right col-min" id="tie_total_min">0</td>
+            <td class="text-right col-min" id="tie_total_sub">0</td>
+            <td class="text-right" id="tie_total_billed">0</td>
+            <td colspan="2"></td>
+            <td class="no-print"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: 鋼筋廠商請款表 -->
+<div id="tab-material" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>🏭 鋼筋廠商計價與合約請款表 (單位：kg)</h2>
+        <div class="tip">專為【業主審核】設計：清楚勾稽鋼筋進場過磅量與多份「供料廠商/合約」請款量 (支援多合約分欄、手動輸入與同期合併)</div>
+      </div>
+      <div class="card-header-actions no-print">
+        <button class="btn btn-secondary" onclick="openContractManagerModal('mat', false)">⚙️ 合約(新增/管理)</button>
+      </div>
+    </div>
+
+    <!-- Active Contracts Bar for Tab 2 (Display Only) -->
+    <div class="contract-pills-bar no-print" id="mat-contracts-bar"></div>
+
+    <!-- Filter Bar for Tab 2 -->
+    <div class="filter-bar">
+      <div class="filter-item">
+        <label>📅 時間區間：</label>
+        <input type="date" class="f-date-start" onchange="onFilterChange('date_start', this.value)">
+        <span>至</span>
+        <input type="date" class="f-date-end" onchange="onFilterChange('date_end', this.value)">
+      </div>
+      <div class="filter-item">
+        <label>📍 部位位置：</label>
+        <input type="text" class="f-pos-text" placeholder="關鍵字 (如 FS, 樑版...)" oninput="onFilterChange('pos_text', this.value)">
+        <select class="f-floor-select" onchange="onFilterChange('floor_select', this.value)" title="依樓層篩選">
+          <option value="">-- 全部樓層 --</option>
+        </select>
+      </div>
+      <button class="btn btn-sm btn-secondary" onclick="resetFilter()">🔄 重置全部</button>
+      <span class="filter-badge f-stat-badge">顯示 12 筆資料 (統計即時連動)</span>
+    </div>
+
+    <!-- Summary Metrics for Tab 2 -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">進貨取最小計價總重</div>
+        <div class="metric-value" id="m_mat_min">0 kg</div>
+        <div class="metric-sub">實際進場防弊計價基準</div>
+      </div>
+      <div class="metric-card accent">
+        <div class="metric-label">供料商合約請款總重 (各合約合計)</div>
+        <div class="metric-value" id="m_mat_contract">0 kg</div>
+        <div class="metric-sub" id="m_mat_contract_sub">供料商各期手動申報請款</div>
+      </div>
+      <div class="metric-card success">
+        <div class="metric-label">計價差異量 (取小 - 請款總和)</div>
+        <div class="metric-value" id="m_mat_diff">0 kg</div>
+        <div class="metric-sub" id="m_mat_diff_sub">差異比率: 0%</div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table id="table-material">
+        <thead id="thead-material"></thead>
+        <tbody id="tbody-material"></tbody>
+        <tfoot id="tfoot-material">
+          <tr class="table-summary-row">
+            <td colspan="4" class="text-center">合計 (Total)</td>
+            <td class="text-right col-audit" id="mat_total_inv">0</td>
+            <td class="text-right col-audit" id="mat_total_scale">0</td>
+            <td class="text-right col-min" id="mat_total_min">0</td>
+            <td class="text-right col-min" id="mat_total_sub">0</td>
+            <td class="text-right" id="mat_total_contract">0</td>
+            <td colspan="2"></td>
+            <td class="no-print"></td>
+          </tr>
+          <tr style="background:#fef2f2;font-weight:700;">
+            <td colspan="7" class="text-right">篩選計價差異量：</td>
+            <td colspan="2" class="text-right col-deduct" id="mat_diff_val">0 kg</td>
+            <td colspan="3">差異百分比：<span id="mat_diff_pct">0%</span></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 0: 合約(新增/管理) 專用彈窗 -->
+<div class="modal-overlay" id="modal-contract-manager">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h3 id="modal-contract-manager-title">⚙️ 合約(新增/管理)</h3>
+      <button class="modal-close" onclick="closeContractManagerModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cm_kind" value="mat">
+      <input type="hidden" id="cm_editing_id" value="">
+
+      <div id="cm_info_banner" style="background:#f0f9ff;padding:12px 14px;border-radius:8px;border:1px solid #bae6fd;font-size:12px;color:#0f172a;">
+        <strong style="color:#0369a1;display:block;margin-bottom:3px;">💡 多廠商 / 多合約分欄計價說明：</strong>
+        <span>當同一建案依不同時間、不同噸數簽訂兩份或多份合約（例如：<strong>鉅輝合約C03</strong>、<strong>鉅輝合約C0301</strong> 或不同期施工包商合約）時，新增後系統會自動在請款表中<strong>並排新增獨立合約欄位</strong>，方便業主與工務逐期勾稽各合約請款數量與總額！</span>
+      </div>
+
+      <!-- Add / Edit Contract Form -->
+      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px;">
+        <div style="font-size:13px;font-weight:700;color:#1e3a8a;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+          <span id="cm_form_title">➕ 新增一筆 (廠商/合約) 欄位</span>
+          <button type="button" id="cm_cancel_edit_btn" class="btn btn-sm btn-secondary" style="display:none;" onclick="resetContractForm()">取消修改 / 改為新增</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: span 2;">
+            <label>廠商 / 合約顯示名稱 <span style="color:#b91c1c;">*</span> (將顯示於表格欄位標題)</label>
+            <input type="text" id="cm_name" class="form-control" placeholder="例如：鉅輝合約C0301 或 紮筋包商A(第二期合約)">
+          </div>
+          <div class="form-group">
+            <label>簽約總量上限 (kg) <span style="color:#94a3b8;font-weight:400;">(選填，可核算餘額)</span></label>
+            <input type="number" id="cm_limit_wt" class="form-control" placeholder="例如：500000 (不限填0)">
+          </div>
+          <div class="form-group">
+            <label>簽約日期 / 備註說明 <span style="color:#94a3b8;font-weight:400;">(選填)</span></label>
+            <input type="text" id="cm_note" class="form-control" placeholder="例如：2026/09 續簽 500噸">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px;">
+          <div style="font-size:11px;color:#64748b;" id="cm_quick_presets"></div>
+          <button type="button" class="btn btn-primary" id="cm_submit_btn" onclick="saveContractFromForm()">➕ 確認新增(廠商/合約)</button>
+        </div>
+      </div>
+
+      <!-- Existing Contracts List -->
+      <div>
+        <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:8px;">📋 目前已啟用之 (廠商/合約) 欄位清單：</div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:50px;">順序</th>
+                <th>廠商 / 合約欄位名稱</th>
+                <th class="text-right">目前累計請款 (kg)</th>
+                <th class="text-right">簽約上限 (kg)</th>
+                <th>備註</th>
+                <th class="text-center" style="width:150px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="cm_contracts_tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeContractManagerModal()">完成關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 1: 新增/編輯進料部位 -->
+<div class="modal-overlay" id="modal-component">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-component-title">➕ 新增鋼筋進料部位</h3>
+      <button class="modal-close" onclick="closeComponentModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>進場日期</label><input type="date" id="form_date" class="form-control" value="2026-10-15"></div>
+        <div class="form-group"><label>樓層 (如 基礎, B3F, 1F)</label><input type="text" id="form_floor" class="form-control" placeholder="如：B1F"></div>
+        <div class="form-group"><label>結構位置部位名稱</label><input type="text" id="form_position" class="form-control" placeholder="如：1FL樑版"></div>
+        <div class="form-group"><label>分層結構統計群組</label><input type="text" id="form_group" class="form-control" placeholder="如：1F 或 基礎"></div>
+      </div>
+      <div style="margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:13px;color:#1e293b;">🚛 車趟與出廠過磅明細</strong>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="addTruckRow()">+ 增加車趟</button>
+        </div>
+        <div id="trucks-container"></div>
+      </div>
+      <div style="background:#f1f5f9;padding:10px;border-radius:6px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;">
+        <div>出廠總重：<strong id="preview_inv_wt" style="color:#2563eb;">0</strong> kg</div>
+        <div>過磅總重：<strong id="preview_scale_wt" style="color:#16a34a;">0</strong> kg</div>
+        <div>取最小重：<strong id="preview_min_wt" style="color:#d97706;">0</strong> kg</div>
+        <div>磅差：<strong id="preview_diff">0</strong> kg</div>
+        <div>加工損耗(僅直料+加工料車)：<strong id="preview_fab_loss" style="color:#7c3aed;">0</strong> kg</div>
+      </div>
+      <div class="form-grid" style="border-top:1px solid #e2e8f0;padding-top:10px;">
+        <div class="form-group">
+          <label>綁紮歸屬(廠商/合約)</label>
+          <select id="form_tie_contract" class="form-control"></select>
+        </div>
+        <div class="form-group"><label>綁紮請款期別 <span style="color:#64748b;font-weight:400;">(未請款留空或填0)</span></label><input type="number" id="form_tie_period" class="form-control" min="0" placeholder="未請款留空或填 0 (重量自動為 0)"></div>
+        <div class="form-group"><label>綁紮扣款/預扣備註</label><input type="text" id="form_tie_note" class="form-control" placeholder="如：本期預扣2000kg"></div>
+      </div>
+      <div class="form-grid" style="border-top:1px dashed #e2e8f0;padding-top:10px;">
+        <div class="form-group">
+          <label>供料歸屬(廠商/合約)</label>
+          <select id="form_mat_contract" class="form-control"></select>
+        </div>
+        <div class="form-group"><label>供料請款期別 <span style="color:#64748b;font-weight:400;">(未請款留空或填0)</span></label><input type="number" id="form_mat_period" class="form-control" min="0" placeholder="未請款留空或填 0 (重量自動為 0)"></div>
+        <div class="form-group"><label>供料備註</label><input type="text" id="form_mat_note" class="form-control" placeholder="備註說明"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeComponentModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveComponentData()">儲存進料紀錄</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: 調整綁紮請款期別與手動輸入各合約請收重量 -->
+<div class="modal-overlay" id="modal-tie-period">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3 id="modal-tie-period-title">✏️ 調整綁紮請款設定</h3>
+      <button class="modal-close" onclick="closeTiePeriodModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:#eff6ff;padding:12px;border-radius:6px;border:1px solid #bfdbfe;font-size:12px;">
+        <p style="color:#1e3a8a;font-weight:700;margin-bottom:4px;">💡 業主審核與多合約請款說明：</p>
+        <p style="color:#334155;">此處設定僅套用於<strong>目前點擊的這個合併區塊部位</strong>，不會覆蓋其他期別或其他合約之第 1 期數據！未請款之合約填 0 即可。</p>
+      </div>
+
+      <input type="hidden" id="edit_tie_period_target">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:700;color:#475569;">請收期別：</span>
+          <div style="padding:5px 12px;background:#dbeafe;color:#1e40af;font-weight:700;border-radius:5px;border:1px solid #bfdbfe;font-size:13px;" id="disp_tie_period_num">第 1 期</div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:12px;color:#475569;">
+            <span>期數設定：</span>
+            <input type="number" id="edit_tie_period_num" class="form-control" style="width:78px;padding:4px 8px;font-weight:700;text-align:center;" min="0" placeholder="未請款" oninput="onModalPeriodNumInput('tie')">
+            <button type="button" class="btn btn-sm btn-secondary" style="color:#b91c1c;" onclick="setModalUnbilled('tie')" title="將本期項目設為尚未請款（無請款期數，請款重量自動歸 0）">🚫 設為未請款(0kg)</button>
+          </div>
+          <input type="hidden" id="edit_tie_period_wt">
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="closeTiePeriodModal();openContractManagerModal('tie', true);">⚙️ 合約(新增/管理)</button>
+      </div>
+
+      <!-- Dynamic Contract Inputs for Tie -->
+      <div style="display:flex;flex-direction:column;gap:8px;" id="tie_period_contracts_inputs"></div>
+
+      <div class="form-group">
+        <label>扣款 / 驗收備註說明</label>
+        <input type="text" id="edit_tie_period_note" class="form-control" placeholder="如：本期預扣2,000kg 或 驗收合格">
+      </div>
+
+      <div style="background:#f8fafc;padding:10px 14px;border-radius:6px;border:1px solid var(--border-light);font-size:13px;display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:#64748b;">本區塊進場取最小累計：</span>
+          <strong id="preview_tie_min_sum" style="color:#16a34a;">0 kg</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:#64748b;">本區塊各合約請收申報合計：</span>
+          <strong id="preview_tie_billed_input" style="color:#1e3a8a;">0 kg</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;border-top:1px dashed #cbd5e1;padding-top:4px;margin-top:2px;">
+          <span style="color:#64748b;">申報 vs 進場差異：</span>
+          <strong id="preview_tie_diff">0 kg</strong>
+        </div>
+      </div>
+
+      <div style="font-size:12px;color:#64748b;">
+        <strong>📋 本合併區塊包含進場部位：</strong>
+        <div id="tie_period_items_list" style="margin-top:4px;max-height:110px;overflow-y:auto;background:#fff;border:1px solid var(--border-light);border-radius:4px;padding:6px 10px;"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeTiePeriodModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveTiePeriodData()">儲存請款設定</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: 調整鋼筋供料廠商請款期別與手動輸入各合約重量 -->
+<div class="modal-overlay" id="modal-mat-period">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3 id="modal-mat-period-title">✏️ 調整鋼筋廠商合約請款設定</h3>
+      <button class="modal-close" onclick="closeMatPeriodModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:#f0f9ff;padding:12px;border-radius:6px;border:1px solid #bae6fd;font-size:12px;">
+        <p style="color:#0369a1;font-weight:700;margin-bottom:4px;">💡 供料廠商多合約請款說明：</p>
+        <p style="color:#334155;">此處設定僅套用於<strong>目前點擊的這個合併區塊部位</strong>，與其他區塊（如其他合約的第 1 期）完全獨立，絕不互相覆蓋！未於本區塊請款的合約填 0 即可。</p>
+      </div>
+
+      <input type="hidden" id="edit_mat_period_target">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:700;color:#475569;">請款期別：</span>
+          <div style="padding:5px 12px;background:#e0f2fe;color:#0369a1;font-weight:700;border-radius:5px;border:1px solid #bae6fd;font-size:13px;" id="disp_mat_period_num">第 1 期</div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:12px;color:#475569;">
+            <span>期數設定：</span>
+            <input type="number" id="edit_mat_period_num" class="form-control" style="width:78px;padding:4px 8px;font-weight:700;text-align:center;" min="0" placeholder="未請款" oninput="onModalPeriodNumInput('mat')">
+            <button type="button" class="btn btn-sm btn-secondary" style="color:#b91c1c;" onclick="setModalUnbilled('mat')" title="將本期項目設為尚未請款（無請款期數，請款重量自動歸 0）">🚫 設為未請款(0kg)</button>
+          </div>
+          <input type="hidden" id="edit_mat_period_wt">
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="closeMatPeriodModal();openContractManagerModal('mat', true);">⚙️ 合約(新增/管理)</button>
+      </div>
+
+      <!-- Dynamic Contract Inputs for Material -->
+      <div style="display:flex;flex-direction:column;gap:8px;" id="mat_period_contracts_inputs"></div>
+
+      <div class="form-group">
+        <label>備註 / 差異說明</label>
+        <input type="text" id="edit_mat_period_note" class="form-control" placeholder="備註說明">
+      </div>
+
+      <div style="background:#f8fafc;padding:10px 14px;border-radius:6px;border:1px solid var(--border-light);font-size:13px;display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:#64748b;">本區塊進場取最小累計：</span>
+          <strong id="preview_mat_min_sum" style="color:#16a34a;">0 kg</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:#64748b;">本區塊各合約請款申報合計：</span>
+          <strong id="preview_mat_billed_input" style="color:#0284c7;">0 kg</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;border-top:1px dashed #cbd5e1;padding-top:4px;margin-top:2px;">
+          <span style="color:#64748b;">計價差異量 (取小 - 請款)：</span>
+          <strong id="preview_mat_diff">0 kg</strong>
+        </div>
+      </div>
+
+      <div style="font-size:12px;color:#64748b;">
+        <strong>📋 本合併區塊包含進場部位：</strong>
+        <div id="mat_period_items_list" style="margin-top:4px;max-height:110px;overflow-y:auto;background:#fff;border:1px solid var(--border-light);border-radius:4px;padding:6px 10px;"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeMatPeriodModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveMatPeriodData()">儲存請款設定</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: 調整單一項次/部位之請款期別與歸屬合約 -->
+<div class="modal-overlay" id="modal-row-period">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-header">
+      <h3 id="modal-row-period-title">✏️ 調整項次請款期別與歸屬合約</h3>
+      <button class="modal-close" onclick="closeRowPeriodModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <!-- Item Info Box -->
+      <div style="background:#f8fafc;padding:12px 14px;border-radius:8px;border:1px solid var(--border-light);font-size:13px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="color:#64748b;">調整項目：</span>
+          <strong id="row_period_item_info" style="color:#1e293b;font-size:14px;">項次 8：B3F 柱筋-1、2區</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="color:#64748b;">進場日期 / 取最小重量：</span>
+          <span><strong id="row_period_date">2026-08-17</strong> ｜ <strong id="row_period_wt" style="color:#16a34a;">18,690 kg</strong></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:#64748b;">目前歸屬合約與期別：</span>
+          <span id="row_period_current_badge" class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700;">第 2 期</span>
+        </div>
+      </div>
+
+      <input type="hidden" id="row_period_rec_id">
+      <input type="hidden" id="row_period_kind">
+
+      <div class="form-group" style="margin-top:4px;">
+        <label style="font-weight:700;color:#1e3a8a;font-size:13px;">1. 選擇歸屬 (廠商/合約)：</label>
+        <select id="row_period_contract_sel" class="form-control" style="font-weight:700;color:#0f172a;" onchange="previewRowPeriodChange()"></select>
+        <span style="font-size:11px;color:#64748b;">切換至指定合約後，此區塊之請款重量將獨立歸入該合約欄位（其餘合約欄位在此區塊自動設為 0），絕不覆蓋其他期別區塊！</span>
+      </div>
+
+      <div class="form-group" style="margin-top:4px;">
+        <label style="font-weight:700;color:#1e3a8a;font-size:13px;">2. 劃入目標請款期別：</label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-weight:600;color:#475569;">第</span>
+            <input type="number" id="row_period_target_num" class="form-control" style="font-size:16px;font-weight:700;color:#0284c7;width:90px;text-align:center;" min="0" value="1" placeholder="0=未請款" oninput="previewRowPeriodChange()">
+            <span style="font-weight:600;color:#475569;">期 <span style="font-size:11px;color:#64748b;font-weight:400;">(填 0 代表未請款/重量為 0)</span></span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-secondary" style="color:#b91c1c;border-color:#fecaca;background:#fef2f2;" onclick="setRowPeriodTarget(0)">🚫 未請款 (0 kg)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="setRowPeriodTarget(1)">第 1 期</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="setRowPeriodTarget(2)">第 2 期</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="setRowPeriodTarget(3)">第 3 期</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="setRowPeriodTarget(4)">第 4 期</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="setRowPeriodTarget(5)">第 5 期</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scope selection -->
+      <div style="background:#f0f9ff;padding:12px 14px;border-radius:8px;border:1px solid #bae6fd;font-size:13px;">
+        <label style="font-weight:700;color:#0369a1;display:block;margin-bottom:6px;">📌 請選擇變更生效範圍：</label>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+            <input type="radio" name="row_period_scope" value="single" checked onchange="previewRowPeriodChange()" style="margin-top:3px;">
+            <div>
+              <strong style="color:#0f172a;">僅變更此項次歸屬期別 (推薦)</strong>
+              <div style="color:#64748b;font-size:12px;">僅此單一項次會獨立劃入目標合約與期別，其他所有項目的期別與請款重量完全維持原狀、不被覆蓋！</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+            <input type="radio" name="row_period_scope" value="batch" onchange="previewRowPeriodChange()" style="margin-top:3px;">
+            <div>
+              <strong style="color:#0f172a;">將目前相鄰合併區塊內的項目批次變更為此合約與期別</strong>
+              <div style="color:#64748b;font-size:12px;">僅針對此項次目前所在的連續合併區塊批次變更（不會影響其他不同區塊的同數字期別）。</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Live Preview -->
+      <div style="background:#f8fafc;padding:12px 14px;border-radius:6px;border:1px solid var(--border-light);font-size:12px;" id="row_period_preview_box">
+        <div style="font-weight:700;color:#334155;margin-bottom:4px;">🔍 變更後即時預覽：</div>
+        <div id="row_period_preview_text" style="color:#475569;line-height:1.6;"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeRowPeriodModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveRowPeriodChange()">確定儲存變更</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: 查看車趟磅單審核彈窗 -->
+<div class="modal-overlay" id="modal-view-trucks">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-view-title">🔍 車趟磅單原始憑據查驗</h3>
+      <button class="modal-close" onclick="closeViewTrucksModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-view-content"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeViewTrucksModal()">關閉</button></div>
+  </div>
+</div>
+
+<!-- MODAL 5: 專案與廠商設定 -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header"><h3>⚙️ 專案與預設廠商設定</h3><button class="modal-close" onclick="closeSettingsModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>專案建案名稱</label><input type="text" id="cfg_project_name" class="form-control"></div>
+      <div class="form-group"><label>主要鋼筋供應商與合約號</label><input type="text" id="cfg_supplier_name" class="form-control"></div>
+      <div class="form-group"><label>主要綁紮協力包商名稱</label><input type="text" id="cfg_subcontractor_name" class="form-control"></div>
+      <div style="background:#f8fafc;padding:10px;border-radius:6px;border:1px solid var(--border-light);font-size:12px;color:#475569;">
+        💡 如需在同一建案添加<strong>第二份以上之綁紮合約或鋼筋供料合約</strong>，請直接點擊請款表右上角的「<strong>⚙️ 合約(新增/管理)</strong>」按鈕。
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeSettingsModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveSettings()">儲存設定</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 6: 備份與還原 -->
+<div class="modal-overlay" id="modal-backup">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-header"><h3>💾 數據備份、還原與重置</h3><button class="modal-close" onclick="closeBackupModal()">&times;</button></div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:#64748b;">系統數據自動儲存於瀏覽器本機（單機離線版）。您可隨時匯出 JSON 備份或重置為原始示範資料。</p>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="downloadBackupJSON()">匯出 JSON 備份檔</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">匯入 JSON 檔 <input type="file" style="display:none;" onchange="importBackupJSON(event)"></label>
+      </div>
+      <div style="border-top:1px solid #e2e8f0;margin-top:12px;padding-top:12px;">
+        <button class="btn btn-secondary" style="color:#b91c1c;" onclick="resetDefaultData()">重置回原始示範資料 (12筆完整期別)</button>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeBackupModal()">關閉</button></div>
+  </div>
+</div>
+
+<!-- MODAL 7: 通用確認對話框 (取代 confirm) -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <h3 id="modal-confirm-title">❓ 確認操作</h3>
+      <button class="modal-close" onclick="closeConfirmModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-confirm-msg" style="font-size:13px;color:#334155;line-height:1.6;white-space:pre-line;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeConfirmModal()">取消</button>
+      <button class="btn btn-primary" id="modal-confirm-ok-btn" onclick="executeConfirmAction()">確定執行</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 8: 匯出 Excel 報表中心 (支援標準 .xlsx、相容 .xls 與一鍵複製貼上) -->
+<div class="modal-overlay" id="modal-export-excel">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-header">
+      <h3>📥 匯出 Excel 報表中心</h3>
+      <button class="modal-close" onclick="closeExportExcelModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:12px 14px;border-radius:8px;font-size:13px;color:#166534;">
+        <strong>✅ 報表已準備就緒！</strong> 系統已自動觸發 Excel 檔案下載；若您的瀏覽器或 Google 協作平台內嵌視窗阻擋自動下載，請直接點擊下方按鈕下載或一鍵複製貼上至 Excel：
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-weight:700;color:#1e3a8a;font-size:14px;">📊 方式一：下載完整 Excel 檔案</div>
+          <div style="font-size:12px;color:#64748b;">包含「鋼筋綁紮請款表」、「鋼筋廠商請款表」、「工地進貨統計」三個工作表與完整合併儲存格。</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
+            <button type="button" class="btn btn-success" onclick="triggerExcelDownload('xlsx')">📥 下載 .xlsx (推薦)</button>
+            <button type="button" class="btn btn-primary" onclick="triggerExcelDownload('xls')">📥 下載 .xls (含框線底色)</button>
+          </div>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-weight:700;color:#0369a1;font-size:14px;">📋 方式二：一鍵複製貼上至 Excel</div>
+          <div style="font-size:12px;color:#64748b;">不受任何瀏覽器下載限制！點擊後直接打開 Excel 或 Google 試算表按 <strong>Ctrl+V</strong> 即可完整貼上（含合併格）。</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:auto;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="copyTableForExcel('table-details-list', '工地進貨統計')">📋 複製【工地進貨統計】</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="copyTableForExcel('table-tie', '鋼筋綁紮請款表')">📋 複製【鋼筋綁紮請款表】</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="copyTableForExcel('table-material', '鋼筋廠商請款表')">📋 複製【鋼筋廠商請款表】</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeExportExcelModal()">關閉視窗</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 通用 Toast 與 Confirm 彈窗工具 ====================
+let pendingConfirmFn = null;
+
+function showToast(message, type) {
+  const container = document.getElementById('appToastContainer');
+  if (!container) return;
+  const el = document.createElement('div');
+  el.className = 'app-toast' + (type ? ' ' + type : '');
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => {
+    if (el.parentNode) el.parentNode.removeChild(el);
+  }, 3400);
+}
+
+function openConfirmModal(title, message, onConfirm) {
+  document.getElementById('modal-confirm-title').innerText = title || '確認操作';
+  document.getElementById('modal-confirm-msg').innerText = message || '';
+  pendingConfirmFn = onConfirm;
+  document.getElementById('modal-confirm').classList.add('active');
+}
+
+function closeConfirmModal() {
+  pendingConfirmFn = null;
+  document.getElementById('modal-confirm').classList.remove('active');
+}
+
+function executeConfirmAction() {
+  const fn = pendingConfirmFn;
+  closeConfirmModal();
+  if (typeof fn === 'function') fn();
+}
+
+function safeGetStorage(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function safeSetStorage(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) {}
+}
+
+// ==================== 加工損耗計算公式 (圖8規範) ====================
+// 計算條件：如果有一車，只有直料與加工料 (直料 > 0 且 加工料 > 0 且 彎料 === 0)，則 直料 - 加工料
+function calcTruckFabLoss(t) {
+  if (!t) return 0;
+  const s = Number(t.straight_wt) || 0;
+  const b = Number(t.bend_wt) || 0;
+  const f = Number(t.fab_wt) || 0;
+  if (s > 0 && f > 0 && b === 0) {
+    return s - f;
+  }
+  return 0;
+}
+
+function calcRecordFabLoss(rec) {
+  if (!rec || !Array.isArray(rec.trucks)) return 0;
+  return rec.trucks.reduce((sum, t) => sum + calcTruckFabLoss(t), 0);
+}
+
+// ==================== 系統預設資料 ====================
+const DEFAULT_CONFIG = {
+  projectName: "示範工程專案",
+  supplierName: "鋼筋供料商A (合約C01)",
+  subcontractorName: "紮筋包商A"
+};
+
+const DEFAULT_TIE_CONTRACTS = [
+  { id: "tie_c1", name: "包商請收重量 (預設合約)", limitWt: 0, note: "主合約" }
+];
+
+const DEFAULT_MAT_CONTRACTS = [
+  { id: "mat_c1", name: "供料商合約請款 (預設合約)", limitWt: 0, note: "主合約" }
+];
+
+const RAW_DATA = [
+  {"d":"2026-06-05","f":"基礎","p":"FS柱續接-1、2區","g":"基礎","i":21440,"s":20820,"m":20820,"tp":1,"tn":"本期預扣2,000kg","mp":1,"mn":"","t":[[1,"TRK-0108",21440,0,20650,20820]]},
+  {"d":"2026-07-10","f":"基礎","p":"FS下層板筋-1區、2區","g":"","i":87650,"s":87670,"m":87650,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0102",43880,0,0,43920],[2,"TRK-0111",43770,0,0,43750]]},
+  {"d":"2026-07-14","f":"基礎","p":"FS樑筋1","g":"","i":40460,"s":40490,"m":40460,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0102",0,40460,0,40490]]},
+  {"d":"2026-07-16","f":"基礎","p":"FS樑筋2","g":"","i":58570,"s":58530,"m":58530,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0110",0,30850,0,30850],[2,"TRK-0102",2750,24970,0,27680]]},
+  {"d":"2026-07-18","f":"基礎","p":"FS上層板筋-1、2區","g":"","i":38730,"s":38710,"m":38710,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0105",38730,0,0,38710]]},
+  {"d":"2026-07-24","f":"基礎","p":"FS補料","g":"","i":2570,"s":2580,"m":2570,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0109",2570,0,0,2580]]},
+  {"d":"2026-08-05","f":"基礎","p":"BS版","g":"","i":60460,"s":60440,"m":60440,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0105",32110,0,0,32050],[2,"TRK-0102",28350,0,0,28390]]},
+  {"d":"2026-08-17","f":"B3F","p":"B3F柱筋-1、2區","g":"B3F","i":19320,"s":18690,"m":18690,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0108",19320,0,18660,18690]]},
+  {"d":"2026-08-20","f":"B3F","p":"B3F柱牆水箱.-1、2區","g":"","i":85730,"s":85680,"m":85680,"tp":2,"tn":"本期預扣10kg","mp":2,"mn":"","t":[[1,"TRK-0106",39250,0,0,39190],[2,"TRK-0107",46480,0,0,46490]]},
+  {"d":"2026-09-05","f":"B3F","p":"B2FL樑版","g":"","i":87480,"s":87550,"m":87480,"tp":3,"tn":"","mp":3,"mn":"","t":[[1,"TRK-0104",40920,0,0,40940],[2,"TRK-0105",46560,0,0,46610]]},
+  {"d":"2026-09-18","f":"B2F","p":"B2F柱牆","g":"B2F","i":86360,"s":85850,"m":85850,"tp":4,"tn":"","mp":4,"mn":"","t":[[1,"TRK-0102",33120,0,0,33190],[2,"TRK-0101",32130,0,0,32050],[3,"TRK-0103",21110,0,20590,20610]]},
+  {"d":"2026-10-05","f":"B2F","p":"B1FL樑版","g":"","i":92900,"s":92920,"m":92900,"tp":5,"tn":"","mp":5,"mn":"","t":[[1,"TRK-0101",43680,0,0,43670],[2,"TRK-0102",49220,0,0,49250]]}
+];
+
+const DEFAULT_PERIOD_TIE = {
+  1: { wt: 327870, contracts: { "tie_c1": 327870 }, note: "本期預扣2,000kg" },
+  2: { wt: 85680, contracts: { "tie_c1": 85680 }, note: "本期預扣10kg" },
+  3: { wt: 87480, contracts: { "tie_c1": 87480 }, note: "" },
+  4: { wt: 85850, contracts: { "tie_c1": 85850 }, note: "" },
+  5: { wt: 92900, contracts: { "tie_c1": 92900 }, note: "" }
+};
+
+const DEFAULT_PERIOD_MAT = {
+  1: { wt: 327870, contracts: { "mat_c1": 327870 }, note: "" },
+  2: { wt: 85680, contracts: { "mat_c1": 85680 }, note: "" },
+  3: { wt: 174500, contracts: { "mat_c1": 174500 }, note: "" },
+  4: { wt: 85850, contracts: { "mat_c1": 85850 }, note: "" },
+  5: { wt: 92900, contracts: { "mat_c1": 92900 }, note: "" }
+};
+
+const INITIAL_DATA = RAW_DATA.map((x, idx) => ({
+  id: 'REC_' + idx,
+  date: x.d,
+  floor: x.f,
+  position: x.p,
+  group: x.g,
+  inv_wt: x.i,
+  scale_wt: x.s,
+  min_wt: x.m,
+  tie_period: x.tp,
+  tie_contract: "tie_c1",
+  tie_note: x.tn,
+  mat_period: x.mp,
+  mat_contract: "mat_c1",
+  mat_note: x.mn,
+  trucks: x.t.map(t => ({ trip: t[0], plate: t[1], straight_wt: t[2], bend_wt: t[3], fab_wt: t[4], scale_wt: t[5] }))
+}));
+
+let appState = {
+  config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+  tieContracts: JSON.parse(JSON.stringify(DEFAULT_TIE_CONTRACTS)),
+  matContracts: JSON.parse(JSON.stringify(DEFAULT_MAT_CONTRACTS)),
+  records: JSON.parse(JSON.stringify(INITIAL_DATA)),
+  periodTie: JSON.parse(JSON.stringify(DEFAULT_PERIOD_TIE)),
+  periodMat: JSON.parse(JSON.stringify(DEFAULT_PERIOD_MAT)),
+  editingId: null
+};
+
+let filterState = { dateStart: "", dateEnd: "", posText: "", floorSelect: "" };
+
+// ==================== 連續區塊 (Span) 獨立請款識別與防覆蓋機制 ====================
+// 取得單筆紀錄之基礎 (合約+期別) 識別碼 (僅供判斷相鄰兩列是否屬於同一合約與同一期別)
+function getRecordGroupToken(rec, kind) {
+  if (!rec) return "";
+  if (kind === 'mat') {
+    const p = rec.mat_period;
+    if (!p || Number(p) <= 0) return "";
+    const firstId = appState.matContracts[0] ? appState.matContracts[0].id : "mat_c1";
+    const cid = rec.mat_contract || firstId;
+    return `${cid}__${Number(p)}`;
+  } else {
+    const p = rec.tie_period;
+    if (!p || Number(p) <= 0) return "";
+    const firstId = appState.tieContracts[0] ? appState.tieContracts[0].id : "tie_c1";
+    const cid = rec.tie_contract || firstId;
+    return `${cid}__${Number(p)}`;
+  }
+}
+
+// 取得舊版相容 Key
+function getLegacyPeriodKey(rec, kind) {
+  if (kind === 'mat') {
+    const p = rec.mat_period;
+    if (!p || Number(p) <= 0) return "";
+    const firstId = appState.matContracts[0] ? appState.matContracts[0].id : "mat_c1";
+    const cid = rec.mat_contract || firstId;
+    return (cid === firstId) ? String(p) : `${cid}__${p}`;
+  } else {
+    const p = rec.tie_period;
+    if (!p || Number(p) <= 0) return "";
+    const firstId = appState.tieContracts[0] ? appState.tieContracts[0].id : "tie_c1";
+    const cid = rec.tie_contract || firstId;
+    return (cid === firstId) ? String(p) : `${cid}__${p}`;
+  }
+}
+
+// 建立連續合併區塊清單 (每個連續區塊擁有獨立的 spanKey，絕不與其他不連續區塊衝突覆蓋)
+function buildPeriodSpans(records, kind) {
+  const contracts = (kind === 'mat') ? (appState.matContracts || []) : (appState.tieContracts || []);
+  const firstId = contracts[0] ? contracts[0].id : (kind === 'mat' ? 'mat_c1' : 'tie_c1');
+  const spans = [];
+  let i = 0;
+
+  while (i < records.length) {
+    const rec = records[i];
+    const rawP = (kind === 'mat') ? rec.mat_period : rec.tie_period;
+    const pNum = (rawP && Number(rawP) > 0) ? Number(rawP) : null;
+    const primaryCid = ((kind === 'mat') ? rec.mat_contract : rec.tie_contract) || firstId;
+    const token = getRecordGroupToken(rec, kind);
+
+    if (!pNum || !token) {
+      const spanKey = `UNBILLED__${rec.id}`;
+      const spObj = {
+        start: i,
+        span: 1,
+        periodKey: spanKey,
+        legacyKey: "",
+        periodNum: null,
+        primaryContractId: primaryCid,
+        sumMin: rec.min_wt || 0,
+        note: ((kind === 'mat') ? rec.mat_note : rec.tie_note) || '',
+        recId: rec.id,
+        records: [rec]
+      };
+      spObj.contractWts = getSpanContractWeights(spObj, kind);
+      spans.push(spObj);
+      i++;
+    } else {
+      let j = i;
+      let sMin = 0;
+      const spanRecs = [];
+      while (j < records.length && getRecordGroupToken(records[j], kind) === token) {
+        sMin += (records[j].min_wt || 0);
+        spanRecs.push(records[j]);
+        j++;
+      }
+      // 每個連續區塊擁有獨立的 spanKey (綁定該連續區塊首筆紀錄 ID)
+      const spanKey = `SPAN__${kind}__${rec.id}`;
+      const legacyKey = getLegacyPeriodKey(rec, kind);
+      const spObj = {
+        start: i,
+        span: j - i,
+        periodKey: spanKey,
+        legacyKey: legacyKey,
+        periodNum: pNum,
+        primaryContractId: primaryCid,
+        sumMin: sMin,
+        note: getSpanSavedNote(spanRecs, spanKey, legacyKey, kind),
+        recId: rec.id,
+        records: spanRecs
+      };
+      spObj.contractWts = getSpanContractWeights(spObj, kind);
+      spans.push(spObj);
+      i = j;
+    }
+  }
+  return spans;
+}
+
+function getSpanSavedNote(spanRecs, spanKey, legacyKey, kind) {
+  const store = (kind === 'mat') ? appState.periodMat : appState.periodTie;
+  const noteField = (kind === 'mat') ? 'mat_note' : 'tie_note';
+  for (let r of spanRecs) {
+    if (r[noteField] !== undefined && r[noteField] !== null && r[noteField] !== '') {
+      return r[noteField];
+    }
+  }
+  if (store && store[spanKey] && store[spanKey].note !== undefined) {
+    return store[spanKey].note;
+  }
+  if (legacyKey && store && store[legacyKey] && store[legacyKey].note !== undefined) {
+    return store[legacyKey].note;
+  }
+  return '';
+}
+
+// 計算某連續區塊 Span 在各合約的請款重量
+function getSpanContractWeights(sp, kind) {
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+  const store = (kind === 'mat') ? appState.periodMat : appState.periodTie;
+  const manualField = (kind === 'mat') ? 'mat_manual_wts' : 'tie_manual_wts';
+  const result = {};
+  contracts.forEach(c => { result[c.id] = 0; });
+
+  // 未指定請款期別時，請款重量一律為 0
+  if (!sp.periodKey || String(sp.periodKey).startsWith('UNBILLED__') || !sp.periodNum || Number(sp.periodNum) <= 0) {
+    return result;
+  }
+
+  // 1. 優先讀取綁定在該連續區塊紀錄上的獨立手動重量 (mat_manual_wts / tie_manual_wts)
+  if (Array.isArray(sp.records) && sp.records.length > 0) {
+    const recWithManual = sp.records.find(r => r[manualField] && typeof r[manualField] === 'object');
+    if (recWithManual) {
+      let hasVal = false;
+      contracts.forEach(c => {
+        if (recWithManual[manualField][c.id] !== undefined && recWithManual[manualField][c.id] !== null && recWithManual[manualField][c.id] !== "") {
+          result[c.id] = Number(recWithManual[manualField][c.id]);
+          hasVal = true;
+        }
+      });
+      if (hasVal) return result;
+    }
+  }
+
+  // 2. 讀取以獨立 spanKey 儲存之設定
+  const savedSpan = store && store[sp.periodKey];
+  if (savedSpan && savedSpan.contracts && Object.keys(savedSpan.contracts).length > 0) {
+    let anyExplicit = false;
+    contracts.forEach(c => {
+      if (savedSpan.contracts[c.id] !== undefined && savedSpan.contracts[c.id] !== null && savedSpan.contracts[c.id] !== "") {
+        result[c.id] = Number(savedSpan.contracts[c.id]);
+        anyExplicit = true;
+      }
+    });
+    if (anyExplicit) return result;
+  }
+
+  // 3. 相容讀取舊版 legacyKey 設定
+  const savedLegacy = sp.legacyKey && store && store[sp.legacyKey];
+  if (savedLegacy && savedLegacy.contracts && Object.keys(savedLegacy.contracts).length > 0) {
+    let anyExplicit = false;
+    contracts.forEach(c => {
+      if (savedLegacy.contracts[c.id] !== undefined && savedLegacy.contracts[c.id] !== null && savedLegacy.contracts[c.id] !== "") {
+        result[c.id] = Number(savedLegacy.contracts[c.id]);
+        anyExplicit = true;
+      }
+    });
+    if (anyExplicit) return result;
+  }
+
+  if (savedLegacy && savedLegacy.wt !== undefined && savedLegacy.wt !== null && savedLegacy.wt !== "") {
+    const targetCid = sp.primaryContractId || (contracts[0] && contracts[0].id);
+    if (targetCid) result[targetCid] = Number(savedLegacy.wt);
+    return result;
+  }
+
+  // 4. 預設將本區塊取小合計帶入歸屬合約
+  const defaultCid = sp.primaryContractId || (contracts[0] && contracts[0].id);
+  if (defaultCid) result[defaultCid] = sp.sumMin;
+  return result;
+}
+
+// ==================== 資料相容性升級、多合約初始化與跨區塊覆蓋自動修復 ====================
+function ensureContractsInitialized() {
+  if (!appState.config) appState.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+
+  if (!Array.isArray(appState.tieContracts) || appState.tieContracts.length === 0) {
+    appState.tieContracts = [
+      { id: "tie_c1", name: "包商請收重量", limitWt: 0, note: "主合約" }
+    ];
+  }
+  if (!Array.isArray(appState.matContracts) || appState.matContracts.length === 0) {
+    appState.matContracts = [
+      { id: "mat_c1", name: "供料商合約請款", limitWt: 0, note: "主合約" }
+    ];
+  }
+
+  const firstTieId = appState.tieContracts[0].id;
+  const firstMatId = appState.matContracts[0].id;
+
+  if (!appState.periodTie) appState.periodTie = JSON.parse(JSON.stringify(DEFAULT_PERIOD_TIE));
+  if (!appState.periodMat) appState.periodMat = JSON.parse(JSON.stringify(DEFAULT_PERIOD_MAT));
+
+  Object.keys(appState.periodTie).forEach(k => {
+    const obj = appState.periodTie[k];
+    if (obj && typeof obj === 'object') {
+      if (!obj.contracts) {
+        obj.contracts = {};
+        if (obj.wt !== undefined && obj.wt !== null) {
+          obj.contracts[firstTieId] = Number(obj.wt);
+        }
+      }
+    }
+  });
+
+  Object.keys(appState.periodMat).forEach(k => {
+    const obj = appState.periodMat[k];
+    if (obj && typeof obj === 'object') {
+      if (!obj.contracts) {
+        obj.contracts = {};
+        if (obj.wt !== undefined && obj.wt !== null) {
+          obj.contracts[firstMatId] = Number(obj.wt);
+        }
+      }
+    }
+  });
+
+  // 確保每筆紀錄有預設歸屬合約 ID，並將舊版 "FS" / "BS" 樓層名稱保留或正常顯示
+  (appState.records || []).forEach(r => {
+    if (!r.tie_contract || !appState.tieContracts.some(c => c.id === r.tie_contract)) {
+      r.tie_contract = firstTieId;
+    }
+    if (!r.mat_contract || !appState.matContracts.some(c => c.id === r.mat_contract)) {
+      r.mat_contract = firstMatId;
+    }
+  });
+
+  // 自動遷移與修復舊版因相同期別號碼 (如兩個不連續的第 1 期) 共用 key 導致的跨合約覆蓋問題
+  migrateAndHealSpans('tie');
+  migrateAndHealSpans('mat');
+}
+
+function migrateAndHealSpans(kind) {
+  const records = appState.records || [];
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+  const store = (kind === 'mat') ? appState.periodMat : appState.periodTie;
+  const manualField = (kind === 'mat') ? 'mat_manual_wts' : 'tie_manual_wts';
+  const contractField = (kind === 'mat') ? 'mat_contract' : 'tie_contract';
+  const periodField = (kind === 'mat') ? 'mat_period' : 'tie_period';
+  const noteField = (kind === 'mat') ? 'mat_note' : 'tie_note';
+
+  if (!records.length || !contracts.length) return;
+
+  // 找出所有連續區塊
+  const rawSpans = [];
+  let i = 0;
+  while (i < records.length) {
+    const rec = records[i];
+    const pNum = (rec[periodField] && Number(rec[periodField]) > 0) ? Number(rec[periodField]) : null;
+    const token = getRecordGroupToken(rec, kind);
+    if (!pNum || !token) {
+      i++;
+      continue;
+    }
+    let j = i;
+    let sMin = 0;
+    const spanRecs = [];
+    while (j < records.length && getRecordGroupToken(records[j], kind) === token) {
+      sMin += (records[j].min_wt || 0);
+      spanRecs.push(records[j]);
+      j++;
+    }
+    rawSpans.push({
+      start: i,
+      span: j - i,
+      periodNum: pNum,
+      legacyKey: getLegacyPeriodKey(rec, kind),
+      spanKey: `SPAN__${kind}__${rec.id}`,
+      sumMin: sMin,
+      records: spanRecs
+    });
+    i = j;
+  }
+
+  // 檢查是否有兩個以上不連續區塊共用同一個 legacyKey (例如上方項次1~6為第1期，下方項次14也為第1期)
+  const byLegacyKey = {};
+  rawSpans.forEach(sp => {
+    if (!byLegacyKey[sp.legacyKey]) byLegacyKey[sp.legacyKey] = [];
+    byLegacyKey[sp.legacyKey].push(sp);
+  });
+
+  Object.keys(byLegacyKey).forEach(lKey => {
+    const group = byLegacyKey[lKey];
+    const legacyEntry = store && store[lKey];
+
+    if (group.length > 1 && legacyEntry && legacyEntry.contracts) {
+      // 找出非零的合約重量欄位
+      const nonZeroCids = contracts
+        .map(c => c.id)
+        .filter(cid => Number(legacyEntry.contracts[cid]) > 0);
+
+      if (nonZeroCids.length >= 2) {
+        // 自動將各非零合約分配給對應順序的連續區塊，解除互相覆蓋
+        group.forEach((sp, idx) => {
+          const assignedCid = nonZeroCids[Math.min(idx, nonZeroCids.length - 1)];
+          const assignedWt = Number(legacyEntry.contracts[assignedCid]) || sp.sumMin;
+          const cleanMap = {};
+          contracts.forEach(c => {
+            cleanMap[c.id] = (c.id === assignedCid) ? assignedWt : 0;
+          });
+          sp.records.forEach(r => {
+            r[contractField] = assignedCid;
+            r[manualField] = { ...cleanMap };
+          });
+          store[sp.spanKey] = {
+            wt: assignedWt,
+            contracts: { ...cleanMap },
+            note: sp.records[0][noteField] || (idx === 0 ? (legacyEntry.note || '') : '')
+          };
+        });
+        return;
+      }
+    }
+
+    // 一般情況：將每個連續區塊的設定獨立寫入各自的 manualField 與 spanKey
+    group.forEach((sp, idx) => {
+      const existingManual = sp.records.find(r => r[manualField] && typeof r[manualField] === 'object');
+      if (existingManual) {
+        const mapCopy = { ...existingManual[manualField] };
+        sp.records.forEach(r => { r[manualField] = { ...mapCopy }; });
+        const tot = Object.values(mapCopy).reduce((a, b) => a + (Number(b) || 0), 0);
+        store[sp.spanKey] = {
+          wt: tot,
+          contracts: { ...mapCopy },
+          note: sp.records[0][noteField] || (store[sp.spanKey] && store[sp.spanKey].note) || ''
+        };
+      } else if (store && store[sp.spanKey] && store[sp.spanKey].contracts) {
+        const mapCopy = { ...store[sp.spanKey].contracts };
+        sp.records.forEach(r => { r[manualField] = { ...mapCopy }; });
+      } else if (legacyEntry && legacyEntry.contracts && idx === 0) {
+        const mapCopy = { ...legacyEntry.contracts };
+        sp.records.forEach(r => { r[manualField] = { ...mapCopy }; });
+        store[sp.spanKey] = {
+          wt: legacyEntry.wt,
+          contracts: { ...mapCopy },
+          note: sp.records[0][noteField] || legacyEntry.note || ''
+        };
+      } else {
+        const cid = sp.records[0][contractField] || contracts[0].id;
+        const mapCopy = {};
+        contracts.forEach(c => { mapCopy[c.id] = (c.id === cid) ? sp.sumMin : 0; });
+        sp.records.forEach(r => { r[manualField] = { ...mapCopy }; });
+        store[sp.spanKey] = {
+          wt: sp.sumMin,
+          contracts: { ...mapCopy },
+          note: sp.records[0][noteField] || ''
+        };
+      }
+    });
+  });
+}
+
+function initApp() {
+  const saved = safeGetStorage('rebar_flow_state_v4');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.records) && parsed.records.length > 0) {
+        appState = parsed;
+      }
+    } catch(e) { console.error(e); }
+  } else {
+    const oldSaved = safeGetStorage('rebar_flow_state_v2');
+    if (oldSaved) {
+      try {
+        const parsed = JSON.parse(oldSaved);
+        if (parsed && parsed.config) appState.config = parsed.config;
+      } catch(e) {}
+    }
+  }
+
+  ensureContractsInitialized();
+  recalculateFloorSubtotals();
+  updateConfigBadges();
+  populateFloorSelects();
+  renderAllTables();
+}
+
+function saveState() {
+  ensureContractsInitialized();
+  safeSetStorage('rebar_flow_state_v4', JSON.stringify(appState));
+  updateConfigBadges();
+  populateFloorSelects();
+  renderAllTables();
+}
+
+function updateConfigBadges() {
+  document.getElementById('disp_project_name').innerText = appState.config.projectName || '未命名專案';
+  const matCount = (appState.matContracts || []).length;
+  const tieCount = (appState.tieContracts || []).length;
+
+  const matNames = (appState.matContracts || []).map(c => c.name).join(' / ');
+  const tieNames = (appState.tieContracts || []).map(c => c.name).join(' / ');
+
+  document.getElementById('disp_supplier_name').innerText =
+    matCount > 1 ? `${matNames} (共${matCount}份合約)` : (appState.config.supplierName || matNames || '鋼筋供料商');
+  document.getElementById('disp_subcontractor_name').innerText =
+    tieCount > 1 ? `${tieNames} (共${tieCount}份合約)` : (appState.config.subcontractorName || tieNames || '紮筋包商');
+}
+
+function switchTab(tabId, ev) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  if (ev && ev.currentTarget) ev.currentTarget.classList.add('active');
+  const targetEl = document.getElementById(tabId);
+  if (targetEl) targetEl.classList.add('active');
+}
+
+function formatNumber(num) {
+  if (num === null || num === undefined || isNaN(num) || num === '') return '-';
+  return Number(num).toLocaleString();
+}
+
+// 依圖4、圖5、圖7要求：下拉選單改為篩選「樓層」
+function populateFloorSelects() {
+  const floors = Array.from(new Set((appState.records || []).map(r => r.floor))).filter(Boolean);
+  document.querySelectorAll('.f-floor-select').forEach(sel => {
+    const curVal = sel.value;
+    sel.innerHTML = '<option value="">-- 全部樓層 --</option>';
+    floors.forEach(fl => {
+      const opt = document.createElement('option');
+      opt.value = fl;
+      opt.innerText = fl;
+      sel.appendChild(opt);
+    });
+    sel.value = floors.includes(curVal) ? curVal : '';
+  });
+}
+
+function onFilterChange(type, val) {
+  if (type === 'date_start') filterState.dateStart = val;
+  if (type === 'date_end') filterState.dateEnd = val;
+  if (type === 'pos_text') filterState.posText = val.toLowerCase().trim();
+  if (type === 'floor_select') filterState.floorSelect = val;
+
+  document.querySelectorAll('.f-date-start').forEach(el => el.value = filterState.dateStart);
+  document.querySelectorAll('.f-date-end').forEach(el => el.value = filterState.dateEnd);
+  document.querySelectorAll('.f-pos-text').forEach(el => el.value = filterState.posText);
+  document.querySelectorAll('.f-floor-select').forEach(el => el.value = filterState.floorSelect);
+
+  renderAllTables();
+}
+
+function resetFilter() {
+  filterState = { dateStart: "", dateEnd: "", posText: "", floorSelect: "" };
+  document.querySelectorAll('.f-date-start').forEach(el => el.value = "");
+  document.querySelectorAll('.f-date-end').forEach(el => el.value = "");
+  document.querySelectorAll('.f-pos-text').forEach(el => el.value = "");
+  document.querySelectorAll('.f-floor-select').forEach(el => el.value = "");
+  renderAllTables();
+}
+
+function getFilteredRecords() {
+  return (appState.records || []).filter(r => {
+    if (filterState.dateStart && r.date < filterState.dateStart) return false;
+    if (filterState.dateEnd && r.date > filterState.dateEnd) return false;
+    if (filterState.floorSelect && r.floor !== filterState.floorSelect) return false;
+    if (filterState.posText) {
+      const match = (r.position || '').toLowerCase().includes(filterState.posText) ||
+                    (r.floor || '').toLowerCase().includes(filterState.posText) ||
+                    (r.group || '').toLowerCase().includes(filterState.posText);
+      if (!match) return false;
+    }
+    return true;
+  });
+}
+
+function renderAllTables() {
+  ensureContractsInitialized();
+  const filtered = getFilteredRecords();
+  document.querySelectorAll('.f-stat-badge').forEach(b => b.innerText = `顯示 ${filtered.length} 筆資料 (統計即時連動)`);
+
+  renderContractPillsBar('tie');
+  renderContractPillsBar('mat');
+  renderTieTable(filtered);
+  renderMaterialTable(filtered);
+  renderDetailsListTable(filtered);
+}
+
+// 依圖2、圖3要求：目前綁紮/供料廠商合約欄位取消進入新增/管理功能與重複按鈕，僅純顯示合約名稱
+function renderContractPillsBar(kind) {
+  const bar = document.getElementById(kind === 'mat' ? 'mat-contracts-bar' : 'tie-contracts-bar');
+  if (!bar) return;
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+  const label = (kind === 'mat') ? '🏭 目前供料廠商/合約欄位：' : '👷 目前綁紮廠商/合約欄位：';
+  const pillClass = (kind === 'mat') ? 'contract-pill mat-pill' : 'contract-pill';
+
+  let html = `<span style="font-weight:700;color:#475569;">${label}</span>`;
+  contracts.forEach((c, idx) => {
+    const limitTxt = (c.limitWt && Number(c.limitWt) > 0) ? ` (上限 ${formatNumber(c.limitWt)} kg)` : '';
+    html += `
+      <span class="${pillClass}">
+        <span>#${idx + 1} ${c.name}${limitTxt}</span>
+      </span>
+    `;
+  });
+  bar.innerHTML = html;
+}
+
+// ==================== TAB 1: 鋼筋綁紮統計與請款表 (支援多廠商/多合約分欄) ====================
+function renderTieTable(records) {
+  const thead = document.getElementById('thead-tie');
+  const tbody = document.getElementById('tbody-tie');
+  const tfoot = document.getElementById('tfoot-tie');
+  const contracts = appState.tieContracts || [];
+
+  // 1. Render Dynamic Thead
+  let headHtml = `
+    <tr>
+      <th class="text-center">項次</th>
+      <th class="text-center">進場日期</th>
+      <th class="text-center">樓層</th>
+      <th>位置部位</th>
+      <th class="text-right col-audit">進貨單重量 (kg)</th>
+      <th class="text-right col-audit">過磅重量 (kg)</th>
+      <th class="text-right col-min">取最小 (kg)</th>
+      <th class="text-right col-period-header" style="background:#dcfce7;color:#166534;" title="累計同期請款的取最小值 (同期合併儲存格)">本期小計 (kg)</th>
+  `;
+  contracts.forEach((c) => {
+    const limitSub = (c.limitWt && Number(c.limitWt) > 0)
+      ? `<div style="font-size:10px;font-weight:500;color:#475569;">上限: ${formatNumber(c.limitWt)} kg</div>`
+      : '';
+    headHtml += `
+      <th class="text-right col-billed-header" style="background:#dbeafe;color:#1e40af;">
+        <div>${c.name} (kg) <span style="font-size:11px;font-weight:normal;">✏️手動</span></div>
+        ${limitSub}
+      </th>
+    `;
+  });
+  headHtml += `
+      <th class="text-center" title="同期合併儲存格">請收期別</th>
+      <th>扣款 / 驗收備註</th>
+      <th class="text-center no-print">調整機制 / 備註</th>
+    </tr>
+  `;
+  thead.innerHTML = headHtml;
+
+  // 2. Compute Period Spans (每個連續區塊獨立識別，絕不互相覆蓋)
+  tbody.innerHTML = '';
+  let totalInv = 0, totalScale = 0, totalMin = 0, totalPeriodSub = 0, totalBilledAll = 0;
+  const contractTotals = {};
+  contracts.forEach(c => { contractTotals[c.id] = 0; });
+
+  const periodSpans = buildPeriodSpans(records, 'tie');
+  const periodMap = {};
+  periodSpans.forEach(sp => {
+    periodMap[sp.start] = sp;
+    totalPeriodSub += sp.sumMin;
+    contracts.forEach(c => {
+      const v = sp.contractWts[c.id];
+      if (v !== null && v !== undefined && !isNaN(v)) {
+        contractTotals[c.id] += Number(v);
+        totalBilledAll += Number(v);
+      }
+    });
+  });
+
+  // 3. Render Rows
+  records.forEach((rec, idx) => {
+    totalInv += rec.inv_wt || 0;
+    totalScale += rec.scale_wt || 0;
+    totalMin += rec.min_wt || 0;
+
+    const tr = document.createElement('tr');
+    let html = `
+      <td class="text-center">${idx + 1}</td>
+      <td class="text-center">${rec.date}</td>
+      <td class="text-center"><span class="badge" style="background:#e2e8f0;color:#1e293b;">${rec.floor}</span></td>
+      <td><strong>${rec.position}</strong></td>
+      <td class="text-right col-audit">${formatNumber(rec.inv_wt)}</td>
+      <td class="text-right col-audit">${formatNumber(rec.scale_wt)}</td>
+      <td class="text-right col-min">${formatNumber(rec.min_wt)}</td>
+    `;
+
+    if (periodMap[idx]) {
+      const sp = periodMap[idx];
+      const pNum = sp.periodNum;
+      const isUnbilled = (!pNum || Number(pNum) <= 0);
+      const pKey = sp.periodKey;
+      html += `
+        <td class="cell-period-subtotal" rowspan="${sp.span}">
+          ${formatNumber(sp.sumMin)}
+        </td>
+      `;
+
+      contracts.forEach(c => {
+        const val = sp.contractWts[c.id];
+        const numVal = (val !== null && val !== undefined && val !== '' && !isNaN(val)) ? Number(val) : 0;
+        const tagText = isUnbilled ? '未請款 (0 kg) ✏️' : (numVal === 0 ? '已設為 0 ✏️' : '手動輸入 ✏️');
+        const cellStyle = (numVal === 0) ? 'color:#64748b;background:#f8fafc !important;' : '';
+        html += `
+          <td class="cell-billed-input" style="${cellStyle}" rowspan="${sp.span}" onclick="openTiePeriodModal('${pKey}', '${c.id}')" title="${isUnbilled ? '尚未請款（無請款期數），請款重量為 0 kg；點擊可設定期別與請款重量' : `點擊手動輸入或修改「${c.name}」第 ${pNum} 期請收重量`}">
+            ${formatNumber(numVal)}
+            <span class="manual-tag no-print" style="${numVal === 0 ? 'color:#64748b;' : ''}">${tagText}</span>
+          </td>
+        `;
+      });
+
+      const contractBadgeHtml = (contracts.length > 1 && sp.primaryContractId)
+        ? (() => {
+            const cObj = contracts.find(x => x.id === sp.primaryContractId);
+            return cObj ? `<div style="font-size:10px;color:#475569;margin-top:2px;">${cObj.name}</div>` : '';
+          })()
+        : '';
+
+      html += `
+        <td class="text-center" rowspan="${sp.span}" style="vertical-align:middle;">
+          ${pNum ? `<span class="badge" style="background:#dbeafe;color:#1e40af;font-weight:700;">第 ${pNum} 期</span>${contractBadgeHtml}` : '<span class="badge" style="background:#f1f5f9;color:#64748b;border:1px dashed #cbd5e1;">未請款 (無期別)</span>'}
+        </td>
+        <td class="col-deduct" rowspan="${sp.span}" style="vertical-align:middle;">
+          ${sp.note || ''}
+        </td>
+      `;
+    }
+
+    html += `
+      <td class="text-center no-print">
+        <button class="btn btn-sm btn-primary" onclick="openRowPeriodModal('${rec.id}', 'tie')" title="調整此項次之請款期別與歸屬合約">調整期別</button>
+      </td>
+    `;
+
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  });
+
+  const totalColCount = 11 + contracts.length;
+  if (records.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="${totalColCount}" class="text-center" style="padding:20px;color:#64748b;">查無符合篩選條件的綁紮請款紀錄</td></tr>`;
+  }
+
+  // 5. Render Tfoot
+  let footHtml = `
+    <tr class="table-summary-row">
+      <td colspan="4" class="text-center">合計 (Total)</td>
+      <td class="text-right col-audit" id="tie_total_inv">${formatNumber(totalInv)}</td>
+      <td class="text-right col-audit" id="tie_total_scale">${formatNumber(totalScale)}</td>
+      <td class="text-right col-min" id="tie_total_min">${formatNumber(totalMin)}</td>
+      <td class="text-right col-min" id="tie_total_sub">${formatNumber(totalPeriodSub)}</td>
+  `;
+  contracts.forEach((c, cIdx) => {
+    const cTot = contractTotals[c.id] || 0;
+    const limitInfo = (c.limitWt && Number(c.limitWt) > 0)
+      ? `<div style="font-size:10px;color:${cTot > c.limitWt ? '#b91c1c' : '#64748b'};font-weight:600;">餘額: ${formatNumber(c.limitWt - cTot)} kg</div>`
+      : '';
+    footHtml += `
+      <td class="text-right" ${cIdx === 0 ? 'id="tie_total_billed"' : ''} style="color:#1e3a8a;font-weight:700;background:#eff6ff;">
+        <div>${formatNumber(cTot)}</div>
+        ${limitInfo}
+      </td>
+    `;
+  });
+  footHtml += `
+      <td colspan="2"></td>
+      <td class="no-print"></td>
+    </tr>
+  `;
+  const tieDiff = totalMin - totalBilledAll;
+  const tieDiffPct = totalMin ? (tieDiff / totalMin * 100).toFixed(1) : 0;
+  footHtml += `
+    <tr style="background:#f5f3ff;font-weight:700;">
+      <td colspan="7" class="text-right">各綁紮合約請款總計 vs 進貨取小差異 (取小總重 - 各合約請收總和)：</td>
+      <td colspan="${1 + contracts.length}" class="text-right" style="color:#5b21b6;">
+        總請收：${formatNumber(totalBilledAll)} kg ｜ 差異：${(tieDiff > 0 ? '+' : '') + formatNumber(tieDiff)} kg
+      </td>
+      <td colspan="3">差異率：<span>${tieDiffPct}%</span></td>
+    </tr>
+  `;
+  tfoot.innerHTML = footHtml;
+
+  // 6. Update Metric Cards
+  document.getElementById('m_tie_inv').innerText = formatNumber(totalInv) + ' kg';
+  document.getElementById('m_tie_scale').innerText = formatNumber(totalScale) + ' kg';
+  document.getElementById('m_tie_min').innerText = formatNumber(totalMin) + ' kg';
+  document.getElementById('m_tie_billed').innerText = formatNumber(totalBilledAll) + ' kg';
+
+  const breakdownParts = contracts.map(c => `${c.name}: ${formatNumber(contractTotals[c.id] || 0)} kg`);
+  document.getElementById('m_tie_billed_sub').innerText = breakdownParts.join(' ｜ ');
+}
+
+// ==================== TAB 2: 鋼筋廠商請款表 (支援多廠商/多合約分欄) ====================
+function renderMaterialTable(records) {
+  const thead = document.getElementById('thead-material');
+  const tbody = document.getElementById('tbody-material');
+  const tfoot = document.getElementById('tfoot-material');
+  const contracts = appState.matContracts || [];
+
+  // 1. Render Dynamic Thead
+  let headHtml = `
+    <tr>
+      <th class="text-center">項次</th>
+      <th class="text-center">進場日期</th>
+      <th class="text-center">樓層</th>
+      <th>位置部位</th>
+      <th class="text-right col-audit">進貨單重量 (kg)</th>
+      <th class="text-right col-audit">過磅重量 (kg)</th>
+      <th class="text-right col-min">取最小 (kg)</th>
+      <th class="text-right col-period-header" style="background:#dcfce7;color:#166534;" title="累計同期請款的取最小值 (同期合併儲存格)">本期小計 (kg)</th>
+  `;
+  contracts.forEach((c) => {
+    const limitSub = (c.limitWt && Number(c.limitWt) > 0)
+      ? `<div style="font-size:10px;font-weight:500;color:#475569;">上限: ${formatNumber(c.limitWt)} kg</div>`
+      : '';
+    headHtml += `
+      <th class="text-right col-billed-header" style="background:#e0f2fe;color:#0369a1;">
+        <div>${c.name} (kg) <span style="font-size:11px;font-weight:normal;">✏️手動</span></div>
+        ${limitSub}
+      </th>
+    `;
+  });
+  headHtml += `
+      <th class="text-center" title="同期合併儲存格">請款期別</th>
+      <th>備註 / 差異說明</th>
+      <th class="text-center no-print">調整機制 / 備註</th>
+    </tr>
+  `;
+  thead.innerHTML = headHtml;
+
+  // 2. Compute Period Spans (每個連續區塊獨立識別，絕不互相覆蓋)
+  tbody.innerHTML = '';
+  let totalInv = 0, totalScale = 0, totalMin = 0, totalPeriodSub = 0, totalContractAll = 0;
+  const contractTotals = {};
+  contracts.forEach(c => { contractTotals[c.id] = 0; });
+
+  const periodSpans = buildPeriodSpans(records, 'mat');
+  const periodMap = {};
+  periodSpans.forEach(sp => {
+    periodMap[sp.start] = sp;
+    totalPeriodSub += sp.sumMin;
+    contracts.forEach(c => {
+      const v = sp.contractWts[c.id];
+      if (v !== null && v !== undefined && !isNaN(v)) {
+        contractTotals[c.id] += Number(v);
+        totalContractAll += Number(v);
+      }
+    });
+  });
+
+  // 3. Render Rows
+  records.forEach((rec, idx) => {
+    totalInv += rec.inv_wt || 0;
+    totalScale += rec.scale_wt || 0;
+    totalMin += rec.min_wt || 0;
+
+    const tr = document.createElement('tr');
+    let html = `
+      <td class="text-center">${idx + 1}</td>
+      <td class="text-center">${rec.date}</td>
+      <td class="text-center"><span class="badge" style="background:#e2e8f0;color:#1e293b;">${rec.floor}</span></td>
+      <td><strong>${rec.position}</strong></td>
+      <td class="text-right col-audit">${formatNumber(rec.inv_wt)}</td>
+      <td class="text-right col-audit">${formatNumber(rec.scale_wt)}</td>
+      <td class="text-right col-min">${formatNumber(rec.min_wt)}</td>
+    `;
+
+    if (periodMap[idx]) {
+      const sp = periodMap[idx];
+      const pNum = sp.periodNum;
+      const isUnbilled = (!pNum || Number(pNum) <= 0);
+      const pKey = sp.periodKey;
+      html += `
+        <td class="cell-period-subtotal" rowspan="${sp.span}">
+          ${formatNumber(sp.sumMin)}
+        </td>
+      `;
+
+      contracts.forEach(c => {
+        const val = sp.contractWts[c.id];
+        const numVal = (val !== null && val !== undefined && val !== '' && !isNaN(val)) ? Number(val) : 0;
+        const tagText = isUnbilled ? '未請款 (0 kg) ✏️' : (numVal === 0 ? '已設為 0 ✏️' : '手動輸入 ✏️');
+        const cellStyle = (numVal === 0) ? 'color:#64748b;background:#f8fafc !important;' : '';
+        html += `
+          <td class="cell-mat-contract" style="${cellStyle}" rowspan="${sp.span}" onclick="openMatPeriodModal('${pKey}', '${c.id}')" title="${isUnbilled ? '尚未請款（無請款期數），請款重量為 0 kg；點擊可設定期別與請款重量' : `點擊手動輸入或修改「${c.name}」第 ${pNum} 期合約請款重量`}">
+            ${formatNumber(numVal)}
+            <span class="manual-tag no-print" style="${numVal === 0 ? 'color:#64748b;' : ''}">${tagText}</span>
+          </td>
+        `;
+      });
+
+      const contractBadgeHtml = (contracts.length > 1 && sp.primaryContractId)
+        ? (() => {
+            const cObj = contracts.find(x => x.id === sp.primaryContractId);
+            return cObj ? `<div style="font-size:10px;color:#475569;margin-top:2px;">${cObj.name}</div>` : '';
+          })()
+        : '';
+
+      html += `
+        <td class="text-center" rowspan="${sp.span}" style="vertical-align:middle;">
+          ${pNum ? `<span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700;">第 ${pNum} 期</span>${contractBadgeHtml}` : '<span class="badge" style="background:#f1f5f9;color:#64748b;border:1px dashed #cbd5e1;">未請款 (無期別)</span>'}
+        </td>
+        <td rowspan="${sp.span}" style="vertical-align:middle;">${sp.note || ''}</td>
+      `;
+    }
+
+    html += `
+      <td class="text-center no-print">
+        <button class="btn btn-sm btn-primary" onclick="openRowPeriodModal('${rec.id}', 'mat')" title="調整此項次之請款期別與歸屬合約">調整期別</button>
+      </td>
+    `;
+
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  });
+
+  const totalColCount = 11 + contracts.length;
+  if (records.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="${totalColCount}" class="text-center" style="padding:20px;color:#64748b;">查無符合篩選條件的廠商請款紀錄</td></tr>`;
+  }
+
+  // 4. Render Tfoot
+  let footHtml = `
+    <tr class="table-summary-row">
+      <td colspan="4" class="text-center">合計 (Total)</td>
+      <td class="text-right col-audit" id="mat_total_inv">${formatNumber(totalInv)}</td>
+      <td class="text-right col-audit" id="mat_total_scale">${formatNumber(totalScale)}</td>
+      <td class="text-right col-min" id="mat_total_min">${formatNumber(totalMin)}</td>
+      <td class="text-right col-min" id="mat_total_sub">${formatNumber(totalPeriodSub)}</td>
+  `;
+  contracts.forEach((c, cIdx) => {
+    const cTot = contractTotals[c.id] || 0;
+    const limitInfo = (c.limitWt && Number(c.limitWt) > 0)
+      ? `<div style="font-size:10px;color:${cTot > c.limitWt ? '#b91c1c' : '#64748b'};font-weight:600;">餘額: ${formatNumber(c.limitWt - cTot)} kg</div>`
+      : '';
+    footHtml += `
+      <td class="text-right" ${cIdx === 0 ? 'id="mat_total_contract"' : ''} style="color:#0284c7;font-weight:700;background:#f0f9ff;">
+        <div>${formatNumber(cTot)}</div>
+        ${limitInfo}
+      </td>
+    `;
+  });
+  footHtml += `
+      <td colspan="2"></td>
+      <td class="no-print"></td>
+    </tr>
+  `;
+
+  const diff = totalMin - totalContractAll;
+  const diffPct = totalMin ? (diff / totalMin * 100).toFixed(1) : 0;
+  footHtml += `
+    <tr style="background:#fef2f2;font-weight:700;">
+      <td colspan="7" class="text-right">篩選計價差異量 (進貨取小總重 - 各合約已請款總量 ${formatNumber(totalContractAll)} kg)：</td>
+      <td colspan="${1 + contracts.length}" class="text-right col-deduct" id="mat_diff_val">${formatNumber(diff)} kg</td>
+      <td colspan="3">差異百分比：<span id="mat_diff_pct">${diffPct}% (進貨取小總重 vs 合約請款累計)</span></td>
+    </tr>
+  `;
+  tfoot.innerHTML = footHtml;
+
+  // 5. Update Metric Cards
+  document.getElementById('m_mat_min').innerText = formatNumber(totalMin) + ' kg';
+  document.getElementById('m_mat_contract').innerText = formatNumber(totalContractAll) + ' kg';
+  const breakdownParts = contracts.map(c => `${c.name}: ${formatNumber(contractTotals[c.id] || 0)} kg`);
+  document.getElementById('m_mat_contract_sub').innerText = breakdownParts.join(' ｜ ');
+
+  document.getElementById('m_mat_diff').innerText = (diff > 0 ? '+' : '') + formatNumber(diff) + ' kg';
+  document.getElementById('m_mat_diff_sub').innerText = `計價差異率: ${diffPct}% (${diff >= 0 ? '實收足額' : '請款超出實收'})`;
+}
+
+// ==================== TAB 3: 工地進貨統計 (含圖7最下方統計結果 & 圖8加工損耗公式) ====================
+function renderDetailsListTable(records) {
+  const tbody = document.getElementById('tbody-details-list');
+  tbody.innerHTML = '';
+
+  // 依樓層合併儲存格計算「樓層鋼筋重量小計」
+  const floorSpans = [];
+  let fi = 0;
+  while (fi < records.length) {
+    const fl = records[fi].floor;
+    let fj = fi;
+    let sFloor = 0;
+    while (fj < records.length && records[fj].floor === fl) {
+      sFloor += (Number(records[fj].min_wt) || 0);
+      fj++;
+    }
+    floorSpans.push({ start: fi, span: fj - fi, floor: fl, sumFloor: sFloor });
+    fi = fj;
+  }
+  const floorMap = {};
+  floorSpans.forEach(sf => floorMap[sf.start] = sf);
+
+  let totalTrucks = 0;
+  let totalInv = 0;
+  let totalScale = 0;
+  let totalMin = 0;
+  let totalDiff = 0;
+  let totalFabLoss = 0;
+
+  records.forEach((rec, idx) => {
+    const truckCount = (rec.trucks || []).length;
+    const invWt = Number(rec.inv_wt) || 0;
+    const scaleWt = Number(rec.scale_wt) || 0;
+    const minWt = Number(rec.min_wt) || 0;
+    const diff = scaleWt - invWt;
+    // 圖8：如果有一車，只有直料與加工料，則直料 - 加工料
+    const fabLoss = calcRecordFabLoss(rec);
+
+    totalTrucks += truckCount;
+    totalInv += invWt;
+    totalScale += scaleWt;
+    totalMin += minWt;
+    totalDiff += diff;
+    totalFabLoss += fabLoss;
+
+    const tr = document.createElement('tr');
+    let rowHtml = `
+      <td class="text-center">${idx + 1}</td>
+      <td class="text-center">${rec.date}</td>
+      <td class="text-center"><span class="badge" style="background:#e2e8f0;color:#1e293b;">${rec.floor}</span></td>
+      <td><strong>${rec.position}</strong></td>
+      <td class="text-center"><span class="badge" style="background:#f1f5f9;color:#334155;">${truckCount} 車</span></td>
+      <td class="text-right">${formatNumber(invWt)}</td>
+      <td class="text-right">${formatNumber(scaleWt)}</td>
+      <td class="text-right col-min">${formatNumber(minWt)}</td>
+      <td class="text-right ${diff < 0 ? 'col-deduct' : ''}">${(diff > 0 ? '+' : '') + formatNumber(diff)}</td>
+      <td class="text-right" style="${fabLoss !== 0 ? 'font-weight:700;color:#7c3aed;' : ''}">${formatNumber(fabLoss)}</td>
+    `;
+    if (floorMap[idx]) {
+      const sf = floorMap[idx];
+      rowHtml += `
+        <td class="cell-floor-subtotal" rowspan="${sf.span}" title="${sf.floor} 樓層鋼筋重量小計：${formatNumber(sf.sumFloor)} kg">
+          ${formatNumber(sf.sumFloor)}
+        </td>
+      `;
+    }
+    rowHtml += `
+      <td class="text-center no-print">
+        <button class="btn btn-sm btn-secondary" onclick="openEditModal('${rec.id}')">修改</button>
+        <button class="btn btn-sm btn-secondary" onclick="viewTrucks('${rec.id}')">查磅單</button>
+        <button class="btn btn-sm btn-secondary" style="color:#b91c1c;" onclick="deleteRecord('${rec.id}')">刪除</button>
+      </td>
+    `;
+    tr.innerHTML = rowHtml;
+    tbody.appendChild(tr);
+  });
+
+  if (records.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="12" class="text-center" style="padding:20px;color:#64748b;">查無符合篩選條件的工地進貨統計明細</td></tr>';
+  }
+
+  // 更新圖7最下方數據統計結果列
+  const elCount = document.getElementById('det_total_count');
+  const elTrucks = document.getElementById('det_total_trucks');
+  const elInv = document.getElementById('det_total_inv');
+  const elScale = document.getElementById('det_total_scale');
+  const elMin = document.getElementById('det_total_min');
+  const elDiff = document.getElementById('det_total_diff');
+  const elFab = document.getElementById('det_total_fab_loss');
+  const elFloorWt = document.getElementById('det_total_floor_wt');
+
+  if (elCount) elCount.innerText = records.length;
+  if (elTrucks) elTrucks.innerText = `${totalTrucks} 車`;
+  if (elInv) elInv.innerText = formatNumber(totalInv);
+  if (elScale) elScale.innerText = formatNumber(totalScale);
+  if (elMin) elMin.innerText = formatNumber(totalMin);
+  if (elDiff) {
+    elDiff.innerText = (totalDiff > 0 ? '+' : '') + formatNumber(totalDiff);
+    elDiff.className = 'text-right' + (totalDiff < 0 ? ' col-deduct' : '');
+  }
+  if (elFab) {
+    elFab.innerText = formatNumber(totalFabLoss);
+    elFab.style.color = totalFabLoss !== 0 ? '#7c3aed' : '';
+  }
+  if (elFloorWt) elFloorWt.innerText = formatNumber(totalMin);
+}
+
+// ==================== 合約(新增/管理) 彈窗邏輯 ====================
+function openContractManagerModal(kind, focusNew) {
+  ensureContractsInitialized();
+  document.getElementById('cm_kind').value = kind;
+  const isMat = (kind === 'mat');
+  document.getElementById('modal-contract-manager-title').innerText = isMat
+    ? '🏭 合約(新增/管理) — 鋼筋供料廠商'
+    : '👷 合約(新增/管理) — 鋼筋綁紮包商';
+
+  const quickPresets = document.getElementById('cm_quick_presets');
+  if (isMat) {
+    quickPresets.innerHTML = `快速範例：
+      <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('鉅輝合約C03')">鉅輝合約C03</button>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('鉅輝合約C0301')">鉅輝合約C0301</button>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('供料商B-追加合約')">供料商B-追加合約</button>
+    `;
+  } else {
+    quickPresets.innerHTML = `快速範例：
+      <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('紮筋包商A-原合約')">紮筋包商A-原合約</button>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('紮筋包商A-續簽合約2')">紮筋包商A-續簽合約2</button>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('紮筋包商B-支援工班')">紮筋包商B-支援工班</button>
+    `;
+  }
+
+  resetContractForm();
+  renderContractManagerTable();
+  document.getElementById('modal-contract-manager').classList.add('active');
+  if (focusNew) {
+    setTimeout(() => {
+      const inp = document.getElementById('cm_name');
+      if (inp) inp.focus();
+    }, 80);
+  }
+}
+
+function fillContractPreset(nameStr) {
+  document.getElementById('cm_name').value = nameStr;
+  document.getElementById('cm_name').focus();
+}
+
+function resetContractForm() {
+  const kind = document.getElementById('cm_kind').value;
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+  document.getElementById('cm_editing_id').value = '';
+  document.getElementById('cm_name').value = '';
+  document.getElementById('cm_limit_wt').value = '';
+  document.getElementById('cm_note').value = '';
+  document.getElementById('cm_form_title').innerText = `➕ 新增第 ${contracts.length + 1} 份 (廠商/合約) 欄位`;
+  document.getElementById('cm_submit_btn').innerText = '➕ 確認新增(廠商/合約)';
+  document.getElementById('cm_cancel_edit_btn').style.display = 'none';
+}
+
+function startEditContractInModal(contractId) {
+  const kind = document.getElementById('cm_kind').value;
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+  const c = contracts.find(x => x.id === contractId);
+  if (!c) return;
+  document.getElementById('cm_editing_id').value = c.id;
+  document.getElementById('cm_name').value = c.name || '';
+  document.getElementById('cm_limit_wt').value = c.limitWt || '';
+  document.getElementById('cm_note').value = c.note || '';
+  document.getElementById('cm_form_title').innerText = `✏️ 修改廠商/合約欄位：${c.name}`;
+  document.getElementById('cm_submit_btn').innerText = '💾 儲存修改';
+  document.getElementById('cm_cancel_edit_btn').style.display = 'inline-flex';
+  document.getElementById('cm_name').focus();
+}
+
+function computeContractBilledTotal(kind, contractId) {
+  const spans = buildPeriodSpans(appState.records || [], kind);
+  let sum = 0;
+  spans.forEach(sp => {
+    const v = sp.contractWts && sp.contractWts[contractId];
+    if (v !== null && v !== undefined && !isNaN(v)) {
+      sum += Number(v);
+    }
+  });
+  return sum;
+}
+
+function renderContractManagerTable() {
+  const kind = document.getElementById('cm_kind').value;
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+  const tbody = document.getElementById('cm_contracts_tbody');
+  tbody.innerHTML = '';
+
+  contracts.forEach((c, idx) => {
+    const billed = computeContractBilledTotal(kind, c.id);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="text-center"><strong>#${idx + 1}</strong></td>
+      <td><strong style="color:#1e3a8a;">${c.name}</strong></td>
+      <td class="text-right" style="font-weight:700;color:#15803d;">${formatNumber(billed)}</td>
+      <td class="text-right">${c.limitWt && Number(c.limitWt) > 0 ? formatNumber(c.limitWt) : '<span style="color:#94a3b8;">不限</span>'}</td>
+      <td>${c.note || '-'}</td>
+      <td class="text-center">
+        <button type="button" class="btn btn-sm btn-secondary" onclick="startEditContractInModal('${c.id}')">改名/編輯</button>
+        ${contracts.length > 1 ? `<button type="button" class="btn btn-sm btn-secondary" style="color:#b91c1c;" onclick="deleteContractColumn('${c.id}')">刪除</button>` : ''}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function saveContractFromForm() {
+  const kind = document.getElementById('cm_kind').value;
+  const editingId = document.getElementById('cm_editing_id').value.trim();
+  const name = document.getElementById('cm_name').value.trim();
+  const limitWt = Number(document.getElementById('cm_limit_wt').value) || 0;
+  const note = document.getElementById('cm_note').value.trim();
+
+  if (!name) {
+    showToast('請輸入「廠商 / 合約顯示名稱」！', 'warn');
+    document.getElementById('cm_name').focus();
+    return;
+  }
+
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+
+  if (editingId) {
+    const target = contracts.find(c => c.id === editingId);
+    if (target) {
+      target.name = name;
+      target.limitWt = limitWt;
+      target.note = note;
+      showToast(`已更新廠商/合約「${name}」！`);
+    }
+  } else {
+    const newId = (kind === 'mat' ? 'mat_c_' : 'tie_c_') + Date.now();
+    contracts.push({
+      id: newId,
+      name: name,
+      limitWt: limitWt,
+      note: note
+    });
+    showToast(`已成功新增「${name}」欄位！請款表已同步展開。`);
+  }
+
+  resetContractForm();
+  saveState();
+  renderContractManagerTable();
+}
+
+function deleteContractColumn(contractId) {
+  const kind = document.getElementById('cm_kind').value;
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+  if (contracts.length <= 1) {
+    showToast('至少需保留一份預設廠商/合約欄位！', 'warn');
+    return;
+  }
+  const target = contracts.find(c => c.id === contractId);
+  if (!target) return;
+
+  openConfirmModal(
+    '確認刪除廠商/合約欄位',
+    `確定要刪除「${target.name}」這個合約欄位嗎？\n刪除後原歸屬此合約之項次將自動回歸至第一份主合約。`,
+    () => {
+      if (kind === 'mat') {
+        appState.matContracts = appState.matContracts.filter(c => c.id !== contractId);
+        const fallbackId = appState.matContracts[0].id;
+        appState.records.forEach(r => { if (r.mat_contract === contractId) r.mat_contract = fallbackId; });
+      } else {
+        appState.tieContracts = appState.tieContracts.filter(c => c.id !== contractId);
+        const fallbackId = appState.tieContracts[0].id;
+        appState.records.forEach(r => { if (r.tie_contract === contractId) r.tie_contract = fallbackId; });
+      }
+      resetContractForm();
+      saveState();
+      renderContractManagerTable();
+      showToast(`已刪除「${target.name}」欄位`);
+    }
+  );
+}
+
+function closeContractManagerModal() {
+  document.getElementById('modal-contract-manager').classList.remove('active');
+}
+
+// ==================== 車趟與部位編輯彈窗 ====================
+let currentTrucks = [];
+
+function populateComponentContractSelects(selectedTieId, selectedMatId) {
+  ensureContractsInitialized();
+  const tieSel = document.getElementById('form_tie_contract');
+  const matSel = document.getElementById('form_mat_contract');
+
+  if (tieSel) {
+    tieSel.innerHTML = appState.tieContracts.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    tieSel.value = selectedTieId || appState.tieContracts[0].id;
+  }
+  if (matSel) {
+    matSel.innerHTML = appState.matContracts.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    matSel.value = selectedMatId || appState.matContracts[0].id;
+  }
+}
+
+function openAddComponentModal() {
+  appState.editingId = null;
+  document.getElementById('modal-component-title').innerText = '➕ 新增鋼筋進料部位 (一次輸入，各表連動)';
+  document.getElementById('form_date').value = new Date().toISOString().substring(0, 10);
+  document.getElementById('form_floor').value = '';
+  document.getElementById('form_position').value = '';
+  document.getElementById('form_group').value = '';
+  document.getElementById('form_tie_period').value = '';
+  document.getElementById('form_tie_note').value = '';
+  document.getElementById('form_mat_period').value = '';
+  document.getElementById('form_mat_note').value = '';
+
+  const defaultTieCid = appState.tieContracts[appState.tieContracts.length - 1].id;
+  const defaultMatCid = appState.matContracts[appState.matContracts.length - 1].id;
+  populateComponentContractSelects(defaultTieCid, defaultMatCid);
+
+  currentTrucks = [
+    { trip: 1, plate: 'TRK-0101', straight_wt: 0, bend_wt: 0, fab_wt: 0, scale_wt: 0 },
+    { trip: 2, plate: 'TRK-0102', straight_wt: 0, bend_wt: 0, fab_wt: 0, scale_wt: 0 }
+  ];
+  renderTruckRows();
+  updateTruckPreview();
+  document.getElementById('modal-component').classList.add('active');
+}
+
+function openEditModal(id) {
+  const rec = appState.records.find(r => r.id === id);
+  if (!rec) return;
+
+  appState.editingId = id;
+  document.getElementById('modal-component-title').innerText = `✏️ 編輯進料部位：${rec.position}`;
+  document.getElementById('form_date').value = rec.date;
+  document.getElementById('form_floor').value = rec.floor;
+  document.getElementById('form_position').value = rec.position;
+  document.getElementById('form_group').value = rec.group || '';
+  document.getElementById('form_tie_period').value = rec.tie_period || '';
+  document.getElementById('form_tie_note').value = rec.tie_note || '';
+  document.getElementById('form_mat_period').value = rec.mat_period || '';
+  document.getElementById('form_mat_note').value = rec.mat_note || '';
+
+  populateComponentContractSelects(rec.tie_contract, rec.mat_contract);
+
+  currentTrucks = JSON.parse(JSON.stringify(rec.trucks || []));
+  if (currentTrucks.length === 0) {
+    currentTrucks = [{ trip: 1, plate: 'TRK-0101', straight_wt: 0, bend_wt: 0, fab_wt: 0, scale_wt: 0 }];
+  }
+  renderTruckRows();
+  updateTruckPreview();
+  document.getElementById('modal-component').classList.add('active');
+}
+
+function closeComponentModal() { document.getElementById('modal-component').classList.remove('active'); }
+
+function addTruckRow() {
+  const nextTrip = currentTrucks.length + 1;
+  currentTrucks.push({ trip: nextTrip, plate: `TRK-010${nextTrip}`, straight_wt: 0, bend_wt: 0, fab_wt: 0, scale_wt: 0 });
+  renderTruckRows();
+  updateTruckPreview();
+}
+
+function removeTruckRow(idx) {
+  if (currentTrucks.length <= 1) { showToast('至少需要保留一個車趟紀錄', 'warn'); return; }
+  currentTrucks.splice(idx, 1);
+  currentTrucks.forEach((t, i) => t.trip = i + 1);
+  renderTruckRows();
+  updateTruckPreview();
+}
+
+function renderTruckRows() {
+  const container = document.getElementById('trucks-container');
+  container.innerHTML = '';
+  currentTrucks.forEach((t, idx) => {
+    const box = document.createElement('div');
+    box.className = 'truck-box';
+    box.innerHTML = `
+      <div class="truck-box-header">
+        <span>🚛 第 ${t.trip} 車趟 (車號: <input type="text" class="form-control" style="width:100px;display:inline-block;padding:2px 6px;font-size:12px;" value="${t.plate || ''}" oninput="currentTrucks[${idx}].plate=this.value;">)</span>
+        <button type="button" class="btn btn-sm btn-secondary" style="color:#b91c1c;padding:2px 6px;" onclick="removeTruckRow(${idx})">刪除</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;">
+        <div class="form-group"><label>直料重 (kg)</label><input type="number" class="form-control" value="${t.straight_wt || 0}" oninput="currentTrucks[${idx}].straight_wt=Number(this.value);updateTruckPreview();"></div>
+        <div class="form-group"><label>彎料重 (kg)</label><input type="number" class="form-control" value="${t.bend_wt || 0}" oninput="currentTrucks[${idx}].bend_wt=Number(this.value);updateTruckPreview();"></div>
+        <div class="form-group"><label>加工料重 (kg)</label><input type="number" class="form-control" value="${t.fab_wt || 0}" oninput="currentTrucks[${idx}].fab_wt=Number(this.value);updateTruckPreview();"></div>
+        <div class="form-group"><label style="color:#15803d;font-weight:700;">地磅單重 (kg)</label><input type="number" class="form-control" style="border-color:#86efac;font-weight:700;" value="${t.scale_wt || 0}" oninput="currentTrucks[${idx}].scale_wt=Number(this.value);updateTruckPreview();"></div>
+      </div>
+    `;
+    container.appendChild(box);
+  });
+}
+
+function updateTruckPreview() {
+  let invTotal = 0, scaleTotal = 0, fabLossTotal = 0;
+  currentTrucks.forEach(t => {
+    invTotal += (Number(t.straight_wt) || 0) + (Number(t.bend_wt) || 0);
+    scaleTotal += (Number(t.scale_wt) || 0);
+    fabLossTotal += calcTruckFabLoss(t);
+  });
+  const minTotal = Math.min(invTotal, scaleTotal);
+  const diff = scaleTotal - invTotal;
+  document.getElementById('preview_inv_wt').innerText = formatNumber(invTotal);
+  document.getElementById('preview_scale_wt').innerText = formatNumber(scaleTotal);
+  document.getElementById('preview_min_wt').innerText = formatNumber(minTotal);
+  document.getElementById('preview_diff').innerText = (diff > 0 ? '+' : '') + formatNumber(diff);
+  const fabEl = document.getElementById('preview_fab_loss');
+  if (fabEl) fabEl.innerText = formatNumber(fabLossTotal);
+}
+
+function saveComponentData() {
+  const date = document.getElementById('form_date').value;
+  const floor = document.getElementById('form_floor').value.trim();
+  const position = document.getElementById('form_position').value.trim();
+  const group = document.getElementById('form_group').value.trim();
+
+  if (!floor || !position) { showToast('請輸入樓層與部位名稱！', 'warn'); return; }
+
+  let invTotal = 0, scaleTotal = 0, fabAfterTotal = 0, fabBeforeTotal = 0;
+  currentTrucks.forEach(t => {
+    invTotal += (Number(t.straight_wt) || 0) + (Number(t.bend_wt) || 0);
+    scaleTotal += (Number(t.scale_wt) || 0);
+    fabAfterTotal += (Number(t.fab_wt) || 0);
+    fabBeforeTotal += (Number(t.bend_wt) || 0);
+  });
+
+  const minTotal = Math.min(invTotal, scaleTotal);
+  const tieContract = document.getElementById('form_tie_contract').value || appState.tieContracts[0].id;
+  const rawTieP = document.getElementById('form_tie_period').value.trim();
+  const tiePeriod = (rawTieP && Number(rawTieP) > 0) ? Number(rawTieP) : null;
+  const tieNote = document.getElementById('form_tie_note').value.trim();
+  const matContract = document.getElementById('form_mat_contract').value || appState.matContracts[0].id;
+  const rawMatP = document.getElementById('form_mat_period').value.trim();
+  const matPeriod = (rawMatP && Number(rawMatP) > 0) ? Number(rawMatP) : null;
+  const matNote = document.getElementById('form_mat_note').value.trim();
+
+  if (appState.editingId) {
+    const idx = appState.records.findIndex(r => r.id === appState.editingId);
+    if (idx !== -1) {
+      const prev = appState.records[idx];
+      // 若改變了歸屬合約或期別，重新調整該筆的手動重量映射
+      let nextTieManual = prev.tie_manual_wts ? { ...prev.tie_manual_wts } : undefined;
+      if (!tiePeriod) {
+        nextTieManual = undefined;
+      } else if (prev.tie_contract !== tieContract || prev.tie_period !== tiePeriod) {
+        nextTieManual = {};
+        appState.tieContracts.forEach(c => { nextTieManual[c.id] = (c.id === tieContract) ? minTotal : 0; });
+      }
+      let nextMatManual = prev.mat_manual_wts ? { ...prev.mat_manual_wts } : undefined;
+      if (!matPeriod) {
+        nextMatManual = undefined;
+      } else if (prev.mat_contract !== matContract || prev.mat_period !== matPeriod) {
+        nextMatManual = {};
+        appState.matContracts.forEach(c => { nextMatManual[c.id] = (c.id === matContract) ? minTotal : 0; });
+      }
+
+      appState.records[idx] = {
+        ...prev,
+        date, floor, position, group,
+        trucks: currentTrucks,
+        inv_wt: invTotal, scale_wt: scaleTotal, min_wt: minTotal,
+        fab_after_wt: fabAfterTotal, fab_before_wt: fabBeforeTotal,
+        tie_contract: tieContract, tie_period: tiePeriod, tie_note: tieNote,
+        tie_manual_wts: nextTieManual,
+        mat_contract: matContract, mat_period: matPeriod, mat_note: matNote,
+        mat_manual_wts: nextMatManual
+      };
+    }
+  } else {
+    const initTieManual = tiePeriod ? (() => {
+      const m = {};
+      appState.tieContracts.forEach(c => { m[c.id] = (c.id === tieContract) ? minTotal : 0; });
+      return m;
+    })() : undefined;
+    const initMatManual = matPeriod ? (() => {
+      const m = {};
+      appState.matContracts.forEach(c => { m[c.id] = (c.id === matContract) ? minTotal : 0; });
+      return m;
+    })() : undefined;
+
+    appState.records.push({
+      id: 'REC_' + Date.now(),
+      date, floor, position, group,
+      trucks: currentTrucks,
+      inv_wt: invTotal, scale_wt: scaleTotal, min_wt: minTotal,
+      fab_after_wt: fabAfterTotal, fab_before_wt: fabBeforeTotal,
+      tie_contract: tieContract, tie_period: tiePeriod, tie_note: tieNote,
+      tie_manual_wts: initTieManual,
+      mat_contract: matContract, mat_period: matPeriod, mat_note: matNote,
+      mat_manual_wts: initMatManual
+    });
+  }
+
+  recalculateFloorSubtotals();
+  closeComponentModal();
+  saveState();
+  showToast('儲存成功！各統計與請款表已同步更新！');
+}
+
+function recalculateFloorSubtotals() {
+  let grpMap = {};
+  appState.records.forEach(r => {
+    if (r.floor) grpMap[r.floor] = (grpMap[r.floor] || 0) + (r.min_wt || 0);
+  });
+  appState.records.forEach(r => {
+    if (r.floor) r.floor_qty = grpMap[r.floor];
+  });
+}
+
+function deleteRecord(id) {
+  openConfirmModal('確定刪除進料部位', '確定要刪除這筆進料部位嗎？所有關聯請款表將一併更新。', () => {
+    appState.records = appState.records.filter(r => r.id !== id);
+    recalculateFloorSubtotals();
+    saveState();
+    showToast('已刪除該筆進料紀錄');
+  });
+}
+
+// ==================== 圖1修復：項次單一期別與歸屬合約調整彈窗 (獨立區塊不覆蓋) ====================
+// 找出某筆紀錄目前所在的連續合併區塊 (Span)
+function findContiguousSpanForRecord(recId, kind) {
+  const spans = buildPeriodSpans(appState.records || [], kind);
+  return spans.find(sp => sp.records && sp.records.some(r => r.id === recId)) || null;
+}
+
+function openRowPeriodModal(recId, kind) {
+  const rec = appState.records.find(r => r.id === recId);
+  if (!rec) return;
+
+  const idx = appState.records.indexOf(rec);
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+  const rawPeriod = (kind === 'mat') ? rec.mat_period : rec.tie_period;
+  const currentPeriod = (rawPeriod && Number(rawPeriod) > 0) ? Number(rawPeriod) : 0;
+  const currentCid = (kind === 'mat')
+    ? (rec.mat_contract || contracts[0].id)
+    : (rec.tie_contract || contracts[0].id);
+  const currentContractObj = contracts.find(c => c.id === currentCid) || contracts[0];
+  const kindTitle = (kind === 'mat') ? '鋼筋供料廠商' : '鋼筋綁紮包商';
+
+  document.getElementById('modal-row-period-title').innerText = `✏️ 調整項次請款期別與合約 — ${kindTitle}`;
+  document.getElementById('row_period_rec_id').value = recId;
+  document.getElementById('row_period_kind').value = kind;
+  document.getElementById('row_period_item_info').innerText = `項次 ${idx + 1}：${rec.floor} ${rec.position}`;
+  document.getElementById('row_period_date').innerText = rec.date;
+  document.getElementById('row_period_wt').innerText = formatNumber(rec.min_wt) + ' kg';
+  document.getElementById('row_period_current_badge').innerText = currentPeriod > 0
+    ? `${currentContractObj.name} ｜ 第 ${currentPeriod} 期`
+    : `${currentContractObj.name} ｜ 未請款 (無期別 / 請款重量 0 kg)`;
+  document.getElementById('row_period_target_num').value = currentPeriod;
+
+  const sel = document.getElementById('row_period_contract_sel');
+  sel.innerHTML = contracts.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  sel.value = currentCid;
+
+  const radios = document.querySelectorAll('input[name="row_period_scope"]');
+  radios.forEach(r => { if (r.value === 'single') r.checked = true; });
+
+  previewRowPeriodChange();
+  document.getElementById('modal-row-period').classList.add('active');
+}
+
+function setRowPeriodTarget(n) {
+  document.getElementById('row_period_target_num').value = n;
+  previewRowPeriodChange();
+}
+
+function previewRowPeriodChange() {
+  const recId = document.getElementById('row_period_rec_id').value;
+  const kind = document.getElementById('row_period_kind').value;
+  const rawTarget = document.getElementById('row_period_target_num').value.trim();
+  const targetPeriod = (rawTarget === '' || Number(rawTarget) <= 0) ? 0 : Number(rawTarget);
+  const targetCid = document.getElementById('row_period_contract_sel').value;
+  const scopeEl = document.querySelector('input[name="row_period_scope"]:checked');
+  const scope = scopeEl ? scopeEl.value : 'single';
+
+  const rec = appState.records.find(r => r.id === recId);
+  if (!rec || isNaN(targetPeriod) || targetPeriod < 0) {
+    document.getElementById('row_period_preview_text').innerText = '請輸入正確的期別數字（0 代表未請款/無期別）。';
+    return;
+  }
+
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+  const targetContractObj = contracts.find(c => c.id === targetCid) || contracts[0];
+  const curIdx = appState.records.indexOf(rec);
+  const currentSpan = findContiguousSpanForRecord(recId, kind);
+  const spanItemNums = currentSpan ? currentSpan.records.map(r => appState.records.indexOf(r) + 1) : [curIdx + 1];
+
+  if (targetPeriod === 0) {
+    if (scope === 'single') {
+      document.getElementById('row_period_preview_text').innerHTML = `
+        <div style="color:#b91c1c;font-weight:700;margin-bottom:4px;">🚫 僅將此項次設為「未請款 (無請款期數)」：</div>
+        <div>項次 ${curIdx + 1} (${rec.position}) 將獨立設為<strong>無請款期數</strong>，請款重量自動歸 <strong>0 kg</strong>；其他項次維持原狀不變！</div>
+      `;
+    } else {
+      document.getElementById('row_period_preview_text').innerHTML = `
+        <div style="color:#b91c1c;font-weight:700;margin-bottom:4px;">🚫 將本連續合併區塊 [ 項次 ${spanItemNums.join(', ')} ] 設為「未請款」：</div>
+        <div>此區塊之請款重量將自動歸 <strong>0 kg</strong>，其他期別區塊完全不受影響！</div>
+      `;
+    }
+    return;
+  }
+
+  if (scope === 'single') {
+    document.getElementById('row_period_preview_text').innerHTML = `
+      <div style="margin-bottom:4px;">
+        ✅ <strong>獨立變更模式（僅變更項次 ${curIdx + 1}：${rec.position}）：</strong>
+      </div>
+      <div style="padding-left:12px;">
+        • 項次 ${curIdx + 1} 將歸入「<strong style="color:#0284c7;">${targetContractObj.name} — 第 ${targetPeriod} 期</strong>」（本項次取小重量：<strong style="color:#16a34a;">${formatNumber(rec.min_wt)} kg</strong>）。
+      </div>
+      <div style="padding-left:12px;margin-top:2px;">
+        • 此區塊其他合約欄位將自動設為 <strong>0 kg</strong>，且<strong>絕不覆蓋其他不連續區塊（如上方其他期別）之請款數據</strong>！
+      </div>
+    `;
+  } else {
+    const spanSum = currentSpan ? currentSpan.sumMin : (rec.min_wt || 0);
+    document.getElementById('row_period_preview_text').innerHTML = `
+      <div style="color:#0369a1;font-weight:700;margin-bottom:4px;">📌 區塊批次變更模式（僅影響目前連續合併區塊 [ 項次 ${spanItemNums.join(', ')} ]）：</div>
+      <div style="padding-left:12px;">
+        • 將 [ 項次 ${spanItemNums.join(', ')} ] 歸入「<strong style="color:#0284c7;">${targetContractObj.name} — 第 ${targetPeriod} 期</strong>」（區塊取小小計：<strong style="color:#16a34a;">${formatNumber(spanSum)} kg</strong>）。
+      </div>
+      <div style="padding-left:12px;margin-top:2px;">
+        • 僅更新此連續區塊，<strong>不會跨表覆蓋其他非相鄰的第 ${targetPeriod} 期資料</strong>！
+      </div>
+    `;
+  }
+}
+
+function closeRowPeriodModal() {
+  document.getElementById('modal-row-period').classList.remove('active');
+}
+
+function saveRowPeriodChange() {
+  const recId = document.getElementById('row_period_rec_id').value;
+  const kind = document.getElementById('row_period_kind').value;
+  const rawTarget = document.getElementById('row_period_target_num').value.trim();
+  const targetPeriod = (rawTarget === '' || Number(rawTarget) <= 0) ? null : Number(rawTarget);
+  const targetCid = document.getElementById('row_period_contract_sel').value;
+  const scopeEl = document.querySelector('input[name="row_period_scope"]:checked');
+  const scope = scopeEl ? scopeEl.value : 'single';
+
+  if (targetPeriod !== null && (isNaN(targetPeriod) || targetPeriod < 0)) {
+    showToast('請填寫有效的期別數字 (填 0 或留空代表未請款)！', 'warn');
+    return;
+  }
+
+  const rec = appState.records.find(r => r.id === recId);
+  if (!rec) return;
+
+  const contracts = (kind === 'mat') ? appState.matContracts : appState.tieContracts;
+  const store = (kind === 'mat') ? appState.periodMat : appState.periodTie;
+  const manualField = (kind === 'mat') ? 'mat_manual_wts' : 'tie_manual_wts';
+  const contractField = (kind === 'mat') ? 'mat_contract' : 'tie_contract';
+  const periodField = (kind === 'mat') ? 'mat_period' : 'tie_period';
+
+  const currentSpan = findContiguousSpanForRecord(recId, kind);
+  const oldSpanRecs = currentSpan ? [...currentSpan.records] : [rec];
+  const oldSpanWts = currentSpan ? { ...currentSpan.contractWts } : {};
+
+  if (scope === 'single') {
+    // 1. 若原本屬於多筆合併區塊，先確保其餘留在原區塊的項目保留原本的手動重量，不受此筆移出而遺失
+    const remainingRecs = oldSpanRecs.filter(r => r.id !== recId);
+    if (remainingRecs.length > 0 && currentSpan && currentSpan.periodNum) {
+      remainingRecs.forEach(r => {
+        r[manualField] = { ...oldSpanWts };
+      });
+      const remSpanKey = `SPAN__${kind}__${remainingRecs[0].id}`;
+      const remTot = Object.values(oldSpanWts).reduce((a, b) => a + (Number(b) || 0), 0);
+      store[remSpanKey] = {
+        wt: remTot,
+        contracts: { ...oldSpanWts },
+        note: currentSpan.note || ''
+      };
+    }
+
+    // 2. 更新此單一項目之歸屬合約與期別
+    rec[contractField] = targetCid;
+    rec[periodField] = targetPeriod;
+
+    if (!targetPeriod) {
+      delete rec[manualField];
+    } else {
+      // 檢查變更後是否與相鄰的前一筆或後一筆形成同一連續區塊
+      const newSpan = findContiguousSpanForRecord(recId, kind);
+      const otherInNewSpan = newSpan ? newSpan.records.find(r => r.id !== recId && r[manualField]) : null;
+
+      if (otherInNewSpan && otherInNewSpan[manualField]) {
+        // 併入相鄰已存在之同合約同期別區塊：沿用該相鄰區塊之手動設定
+        rec[manualField] = { ...otherInNewSpan[manualField] };
+      } else {
+        // 此項目為獨立區塊（或單列區塊切換歸屬合約）：僅保留目標合約之請款重量，其餘合約歸 0
+        let targetWt = rec.min_wt || 0;
+        if (oldSpanRecs.length === 1) {
+          if (Number(oldSpanWts[targetCid]) > 0) {
+            targetWt = Number(oldSpanWts[targetCid]);
+          } else {
+            const anyOldNonZero = Object.values(oldSpanWts).find(v => Number(v) > 0);
+            if (anyOldNonZero !== undefined) targetWt = Number(anyOldNonZero);
+          }
+        }
+        const newMap = {};
+        contracts.forEach(c => {
+          newMap[c.id] = (c.id === targetCid) ? targetWt : 0;
+        });
+        rec[manualField] = newMap;
+        const singleSpanKey = `SPAN__${kind}__${rec.id}`;
+        store[singleSpanKey] = {
+          wt: targetWt,
+          contracts: { ...newMap },
+          note: (kind === 'mat' ? rec.mat_note : rec.tie_note) || ''
+        };
+      }
+    }
+  } else {
+    // 批次變更目前連續合併區塊內的所有項目（絕不跨區塊影響其他不連續的同數字期別）
+    if (!targetPeriod) {
+      oldSpanRecs.forEach(r => {
+        r[contractField] = targetCid;
+        r[periodField] = null;
+        delete r[manualField];
+      });
+    } else {
+      let targetWt = currentSpan ? currentSpan.sumMin : (rec.min_wt || 0);
+      if (Number(oldSpanWts[targetCid]) > 0) {
+        targetWt = Number(oldSpanWts[targetCid]);
+      } else {
+        const anyOldNonZero = Object.values(oldSpanWts).find(v => Number(v) > 0);
+        if (anyOldNonZero !== undefined) targetWt = Number(anyOldNonZero);
+      }
+      const newMap = {};
+      contracts.forEach(c => {
+        newMap[c.id] = (c.id === targetCid) ? targetWt : 0;
+      });
+      oldSpanRecs.forEach(r => {
+        r[contractField] = targetCid;
+        r[periodField] = targetPeriod;
+        r[manualField] = { ...newMap };
+      });
+      const batchSpanKey = `SPAN__${kind}__${oldSpanRecs[0].id}`;
+      store[batchSpanKey] = {
+        wt: targetWt,
+        contracts: { ...newMap },
+        note: currentSpan ? (currentSpan.note || '') : ''
+      };
+    }
+  }
+
+  closeRowPeriodModal();
+  saveState();
+  showToast(targetPeriod ? `已更新為「第 ${targetPeriod} 期」且獨立儲存，不會覆蓋其他區塊！` : '已設為「未請款 (無期別)」，請款重量已歸 0！');
+}
+
+// ==================== 快捷一鍵重設期別分配 ====================
+function resetPeriodAllocation() {
+  openConfirmModal(
+    '重設期別分配確認',
+    '確定要將請款期別重設為標準配置嗎？\n\n• 項次 1～8：合併進【第 1 期】\n• 項次 9：維持【第 2 期】\n• 項次 10：【第 3 期】\n• 項次 11：【第 4 期】\n• 項次 12：【第 5 期】',
+    () => {
+      const firstTieId = appState.tieContracts[0].id;
+      const firstMatId = appState.matContracts[0].id;
+
+      appState.records.forEach((r, idx) => {
+        r.tie_contract = firstTieId;
+        r.mat_contract = firstMatId;
+        delete r.tie_manual_wts;
+        delete r.mat_manual_wts;
+        if (idx < 8) {
+          r.mat_period = 1; r.tie_period = 1;
+        } else if (idx === 8) {
+          r.mat_period = 2; r.tie_period = 2;
+        } else if (idx === 9) {
+          r.mat_period = 3; r.tie_period = 3;
+        } else if (idx === 10) {
+          r.mat_period = 4; r.tie_period = 4;
+        } else if (idx === 11) {
+          r.mat_period = 5; r.tie_period = 5;
+        }
+      });
+
+      appState.periodMat = {};
+      appState.periodMat[1] = { wt: 327870, contracts: { [firstMatId]: 327870 }, note: "" };
+      appState.periodMat[2] = { wt: 85680, contracts: { [firstMatId]: 85680 }, note: "" };
+      appState.periodMat[3] = { wt: 174500, contracts: { [firstMatId]: 174500 }, note: "" };
+      appState.periodMat[4] = { wt: 85850, contracts: { [firstMatId]: 85850 }, note: "" };
+      appState.periodMat[5] = { wt: 92900, contracts: { [firstMatId]: 92900 }, note: "" };
+
+      appState.periodTie = {};
+      appState.periodTie[1] = { wt: 327870, contracts: { [firstTieId]: 327870 }, note: "本期預扣2,000kg" };
+      appState.periodTie[2] = { wt: 85680, contracts: { [firstTieId]: 85680 }, note: "本期預扣10kg" };
+      appState.periodTie[3] = { wt: 87480, contracts: { [firstTieId]: 87480 }, note: "" };
+      appState.periodTie[4] = { wt: 85850, contracts: { [firstTieId]: 85850 }, note: "" };
+      appState.periodTie[5] = { wt: 92900, contracts: { [firstTieId]: 92900 }, note: "" };
+
+      saveState();
+      showToast('已成功更新期別分配！項次 1～8 已合併進第 1 期。');
+    }
+  );
+}
+
+// 取得彈窗點擊目標之連續區塊 (Span) 與其包含之紀錄清單
+function getModalTargetSpan(periodKey, kind) {
+  const s = String(periodKey || '');
+  const allSpans = buildPeriodSpans(appState.records || [], kind);
+  let found = allSpans.find(sp => sp.periodKey === s);
+  if (found) return found;
+
+  if (s.startsWith('UNBILLED__')) {
+    const recId = s.replace('UNBILLED__', '');
+    found = allSpans.find(sp => sp.recId === recId);
+    if (found) return found;
+  }
+  if (s.startsWith('SPAN__')) {
+    const parts = s.split('__');
+    const recId = parts[2];
+    found = allSpans.find(sp => sp.records && sp.records.some(r => r.id === recId));
+    if (found) return found;
+  }
+  found = allSpans.find(sp => sp.legacyKey === s);
+  return found || null;
+}
+
+function getModalTargetRecords(periodKey, kind) {
+  const sp = getModalTargetSpan(periodKey, kind);
+  return sp ? sp.records : [];
+}
+
+// 彈窗內切換期數或設為未請款 (0 kg)
+function onModalPeriodNumInput(kind) {
+  const inp = document.getElementById(kind === 'mat' ? 'edit_mat_period_num' : 'edit_tie_period_num');
+  const disp = document.getElementById(kind === 'mat' ? 'disp_mat_period_num' : 'disp_tie_period_num');
+  const raw = inp ? inp.value.trim() : '';
+  const pNum = (raw === '' || Number(raw) <= 0) ? 0 : Number(raw);
+  if (pNum === 0) {
+    disp.innerText = '未請款 (無期別)';
+    const cls = (kind === 'mat') ? '.mat-contract-wt-input' : '.tie-contract-wt-input';
+    document.querySelectorAll(cls).forEach(el => { el.value = 0; });
+  } else {
+    disp.innerText = `第 ${pNum} 期`;
+  }
+  if (kind === 'mat') updateMatPeriodPreview();
+  else updateTiePeriodPreview();
+}
+
+function setModalUnbilled(kind) {
+  const inp = document.getElementById(kind === 'mat' ? 'edit_mat_period_num' : 'edit_tie_period_num');
+  if (inp) inp.value = 0;
+  onModalPeriodNumInput(kind);
+}
+
+function zeroSingleContractWt(kind, cid) {
+  const cls = (kind === 'mat') ? '.mat-contract-wt-input' : '.tie-contract-wt-input';
+  document.querySelectorAll(cls).forEach(inp => {
+    if (inp.getAttribute('data-cid') === cid) inp.value = 0;
+  });
+  if (kind === 'mat') updateMatPeriodPreview();
+  else updateTiePeriodPreview();
+}
+
+// ==================== 綁紮包商期別請款調整彈窗 ====================
+function openTiePeriodModal(periodKey, clickedContractId) {
+  ensureContractsInitialized();
+  const targetSpan = getModalTargetSpan(periodKey, 'tie');
+  const periodRecords = targetSpan ? targetSpan.records : [];
+  const sumMin = periodRecords.reduce((acc, cur) => acc + (cur.min_wt || 0), 0);
+  const pNum = targetSpan ? targetSpan.periodNum : null;
+
+  document.getElementById('edit_tie_period_target').value = periodKey;
+  document.getElementById('edit_tie_period_num').value = pNum ? pNum : 0;
+  document.getElementById('disp_tie_period_num').innerText = pNum ? `第 ${pNum} 期` : '未請款 (無期別)';
+  document.getElementById('modal-tie-period-title').innerText = pNum
+    ? `✏️ 調整第 ${pNum} 期綁紮包商各合約請收重量`
+    : `✏️ 設定綁紮請款重量與期別 (目前未請款：重量為 0 kg)`;
+
+  const currentWts = targetSpan ? targetSpan.contractWts : {};
+  const currentNote = targetSpan ? (targetSpan.note || '') : '';
+
+  const inputsContainer = document.getElementById('tie_period_contracts_inputs');
+  inputsContainer.innerHTML = '';
+  appState.tieContracts.forEach((c, idx) => {
+    const isFocused = (clickedContractId === c.id) || (!clickedContractId && idx === 0);
+    const val = (currentWts[c.id] !== null && currentWts[c.id] !== undefined) ? currentWts[c.id] : 0;
+    const row = document.createElement('div');
+    row.className = 'contract-input-row' + (isFocused ? ' focused' : '');
+    row.innerHTML = `
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:700;color:#1e3a8a;">👷 #${idx + 1} ${c.name}</div>
+        <div style="font-size:11px;color:#64748b;">${c.note || '點擊右側輸入此合約於本區塊請收重量 (未請款填 0)'}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <input type="number" class="form-control tie-contract-wt-input" data-cid="${c.id}" style="width:140px;font-weight:700;color:#1e3a8a;text-align:right;" placeholder="0" value="${val}" oninput="updateTiePeriodPreview()">
+        <span style="font-size:12px;color:#475569;font-weight:600;">kg</span>
+        <button type="button" class="btn btn-sm btn-secondary" title="帶入本區塊取最小累計重量" onclick="fillSingleContractMin('tie', '${c.id}', ${sumMin})">帶入取小</button>
+        <button type="button" class="btn btn-sm btn-secondary" style="color:#b91c1c;" title="將此合約請款重量設為 0" onclick="zeroSingleContractWt('tie', '${c.id}')">歸零(0)</button>
+      </div>
+    `;
+    inputsContainer.appendChild(row);
+  });
+
+  document.getElementById('edit_tie_period_note').value = currentNote;
+  document.getElementById('preview_tie_min_sum').innerText = formatNumber(sumMin) + ' kg';
+
+  const listEl = document.getElementById('tie_period_items_list');
+  if (periodRecords.length === 0) {
+    listEl.innerHTML = '<span style="color:#94a3b8;">目前尚無部位歸屬在此區塊</span>';
+  } else {
+    listEl.innerHTML = periodRecords.map(r => {
+      const idx = appState.records.indexOf(r) + 1;
+      return `<div>• <strong>項次 ${idx}：${r.position}</strong> (${r.date}, 取小: ${formatNumber(r.min_wt)} kg)</div>`;
+    }).join('');
+  }
+
+  updateTiePeriodPreview();
+  document.getElementById('modal-tie-period').classList.add('active');
+
+  setTimeout(() => {
+    const targetInp = inputsContainer.querySelector(`.tie-contract-wt-input[data-cid="${clickedContractId}"]`) || inputsContainer.querySelector('.tie-contract-wt-input');
+    if (targetInp) { targetInp.focus(); targetInp.select(); }
+  }, 60);
+}
+
+function fillSingleContractMin(kind, cid, sumMin) {
+  const cls = (kind === 'mat') ? '.mat-contract-wt-input' : '.tie-contract-wt-input';
+  document.querySelectorAll(cls).forEach(inp => {
+    if (inp.getAttribute('data-cid') === cid) {
+      inp.value = sumMin;
+    } else if (document.querySelectorAll(cls).length > 1) {
+      inp.value = 0;
+    }
+  });
+  const pInp = document.getElementById(kind === 'mat' ? 'edit_mat_period_num' : 'edit_tie_period_num');
+  if (pInp && (!pInp.value || Number(pInp.value) <= 0) && sumMin > 0) {
+    pInp.value = 1;
+    onModalPeriodNumInput(kind);
+    return;
+  }
+  if (kind === 'mat') updateMatPeriodPreview();
+  else updateTiePeriodPreview();
+}
+
+function updateTiePeriodPreview() {
+  const periodKey = document.getElementById('edit_tie_period_target').value;
+  const periodRecords = getModalTargetRecords(periodKey, 'tie');
+  const sumMin = periodRecords.reduce((acc, cur) => acc + (cur.min_wt || 0), 0);
+
+  let billedSum = 0;
+  document.querySelectorAll('.tie-contract-wt-input').forEach(inp => {
+    billedSum += (Number(inp.value) || 0);
+  });
+
+  document.getElementById('preview_tie_billed_input').innerText = formatNumber(billedSum) + ' kg';
+  const diff = billedSum - sumMin;
+  const diffEl = document.getElementById('preview_tie_diff');
+  diffEl.innerText = (diff > 0 ? '+' : '') + formatNumber(diff) + ' kg';
+  diffEl.style.color = (diff === 0) ? '#16a34a' : (diff > 0 ? '#b91c1c' : '#0284c7');
+}
+
+function closeTiePeriodModal() {
+  document.getElementById('modal-tie-period').classList.remove('active');
+}
+
+function saveTiePeriodData() {
+  const periodKey = document.getElementById('edit_tie_period_target').value;
+  const rawPNum = document.getElementById('edit_tie_period_num').value.trim();
+  let newPNum = (rawPNum === '' || Number(rawPNum) <= 0) ? null : Number(rawPNum);
+  const newNote = document.getElementById('edit_tie_period_note').value.trim();
+
+  if (!appState.periodTie) appState.periodTie = {};
+  const contractsMap = {};
+  let totalWt = 0;
+  let activeCid = null;
+  let nonZeroCount = 0;
+
+  document.querySelectorAll('.tie-contract-wt-input').forEach(inp => {
+    const cid = inp.getAttribute('data-cid');
+    const raw = inp.value.trim();
+    const num = raw === '' ? 0 : Number(raw);
+    contractsMap[cid] = num;
+    totalWt += num;
+    if (num > 0) {
+      activeCid = cid;
+      nonZeroCount++;
+    }
+  });
+
+  const targetRecords = getModalTargetRecords(periodKey, 'tie');
+
+  if (!newPNum && totalWt > 0 && String(periodKey).startsWith('UNBILLED__')) {
+    newPNum = 1;
+  }
+
+  if (!newPNum) {
+    targetRecords.forEach((r, i) => {
+      r.tie_period = null;
+      delete r.tie_manual_wts;
+      r.tie_note = (i === 0) ? newNote : '';
+    });
+    if (appState.periodTie[periodKey]) {
+      delete appState.periodTie[periodKey];
+    }
+    closeTiePeriodModal();
+    saveState();
+    showToast('已設為「未請款 (無期別)」，請款重量已設為 0 kg！');
+    return;
+  }
+
+  // 僅針對此點擊的連續合併區塊更新，絕不覆蓋其他不連續區塊
+  targetRecords.forEach((r, i) => {
+    r.tie_period = newPNum;
+    if (nonZeroCount === 1 && activeCid) {
+      r.tie_contract = activeCid;
+    }
+    r.tie_manual_wts = { ...contractsMap };
+    r.tie_note = (i === 0) ? newNote : '';
+  });
+
+  const spanKey = targetRecords.length > 0 ? `SPAN__tie__${targetRecords[0].id}` : String(periodKey);
+  appState.periodTie[spanKey] = {
+    wt: totalWt,
+    contracts: { ...contractsMap },
+    note: newNote
+  };
+
+  closeTiePeriodModal();
+  saveState();
+  showToast(`已儲存第 ${newPNum} 期綁紮請款設定（請收重量：${formatNumber(totalWt)} kg）！`);
+}
+
+// ==================== 供料商期別合約請款重量調整彈窗 ====================
+function openMatPeriodModal(periodKey, clickedContractId) {
+  ensureContractsInitialized();
+  const targetSpan = getModalTargetSpan(periodKey, 'mat');
+  const periodRecords = targetSpan ? targetSpan.records : [];
+  const sumMin = periodRecords.reduce((acc, cur) => acc + (cur.min_wt || 0), 0);
+  const pNum = targetSpan ? targetSpan.periodNum : null;
+
+  document.getElementById('edit_mat_period_target').value = periodKey;
+  document.getElementById('edit_mat_period_num').value = pNum ? pNum : 0;
+  document.getElementById('disp_mat_period_num').innerText = pNum ? `第 ${pNum} 期` : '未請款 (無期別)';
+  document.getElementById('modal-mat-period-title').innerText = pNum
+    ? `✏️ 調整第 ${pNum} 期鋼筋供料各合約請款重量`
+    : `✏️ 設定鋼筋供料請款重量與期別 (目前未請款：重量為 0 kg)`;
+
+  const currentWts = targetSpan ? targetSpan.contractWts : {};
+  const currentNote = targetSpan ? (targetSpan.note || '') : '';
+
+  const inputsContainer = document.getElementById('mat_period_contracts_inputs');
+  inputsContainer.innerHTML = '';
+  appState.matContracts.forEach((c, idx) => {
+    const isFocused = (clickedContractId === c.id) || (!clickedContractId && idx === 0);
+    const val = (currentWts[c.id] !== null && currentWts[c.id] !== undefined) ? currentWts[c.id] : 0;
+    const row = document.createElement('div');
+    row.className = 'contract-input-row' + (isFocused ? ' focused' : '');
+    row.innerHTML = `
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:700;color:#0369a1;">🏭 #${idx + 1} ${c.name}</div>
+        <div style="font-size:11px;color:#64748b;">${c.note || '點擊右側輸入此合約於本區塊請款重量 (未請款填 0)'}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <input type="number" class="form-control mat-contract-wt-input" data-cid="${c.id}" style="width:140px;font-weight:700;color:#0284c7;text-align:right;" placeholder="0" value="${val}" oninput="updateMatPeriodPreview()">
+        <span style="font-size:12px;color:#475569;font-weight:600;">kg</span>
+        <button type="button" class="btn btn-sm btn-secondary" title="帶入本區塊取最小累計重量" onclick="fillSingleContractMin('mat', '${c.id}', ${sumMin})">帶入取小</button>
+        <button type="button" class="btn btn-sm btn-secondary" style="color:#b91c1c;" title="將此合約請款重量設為 0" onclick="zeroSingleContractWt('mat', '${c.id}')">歸零(0)</button>
+      </div>
+    `;
+    inputsContainer.appendChild(row);
+  });
+
+  document.getElementById('edit_mat_period_note').value = currentNote;
+  document.getElementById('preview_mat_min_sum').innerText = formatNumber(sumMin) + ' kg';
+
+  const listEl = document.getElementById('mat_period_items_list');
+  if (periodRecords.length === 0) {
+    listEl.innerHTML = '<span style="color:#94a3b8;">目前尚無部位歸屬在此區塊</span>';
+  } else {
+    listEl.innerHTML = periodRecords.map(r => {
+      const idx = appState.records.indexOf(r) + 1;
+      return `<div>• <strong>項次 ${idx}：${r.position}</strong> (${r.date}, 取小: ${formatNumber(r.min_wt)} kg)</div>`;
+    }).join('');
+  }
+
+  updateMatPeriodPreview();
+  document.getElementById('modal-mat-period').classList.add('active');
+
+  setTimeout(() => {
+    const targetInp = inputsContainer.querySelector(`.mat-contract-wt-input[data-cid="${clickedContractId}"]`) || inputsContainer.querySelector('.mat-contract-wt-input');
+    if (targetInp) { targetInp.focus(); targetInp.select(); }
+  }, 60);
+}
+
+function updateMatPeriodPreview() {
+  const periodKey = document.getElementById('edit_mat_period_target').value;
+  const periodRecords = getModalTargetRecords(periodKey, 'mat');
+  const sumMin = periodRecords.reduce((acc, cur) => acc + (cur.min_wt || 0), 0);
+
+  let billedSum = 0;
+  document.querySelectorAll('.mat-contract-wt-input').forEach(inp => {
+    billedSum += (Number(inp.value) || 0);
+  });
+
+  document.getElementById('preview_mat_billed_input').innerText = formatNumber(billedSum) + ' kg';
+  const diff = sumMin - billedSum;
+  const diffEl = document.getElementById('preview_mat_diff');
+  diffEl.innerText = (diff > 0 ? '+' : '') + formatNumber(diff) + ' kg';
+  diffEl.style.color = (diff === 0) ? '#16a34a' : (diff < 0 ? '#b91c1c' : '#0284c7');
+}
+
+function closeMatPeriodModal() {
+  document.getElementById('modal-mat-period').classList.remove('active');
+}
+
+function saveMatPeriodData() {
+  const periodKey = document.getElementById('edit_mat_period_target').value;
+  const rawPNum = document.getElementById('edit_mat_period_num').value.trim();
+  let newPNum = (rawPNum === '' || Number(rawPNum) <= 0) ? null : Number(rawPNum);
+  const newNote = document.getElementById('edit_mat_period_note').value.trim();
+
+  if (!appState.periodMat) appState.periodMat = {};
+  const contractsMap = {};
+  let totalWt = 0;
+  let activeCid = null;
+  let nonZeroCount = 0;
+
+  document.querySelectorAll('.mat-contract-wt-input').forEach(inp => {
+    const cid = inp.getAttribute('data-cid');
+    const raw = inp.value.trim();
+    const num = raw === '' ? 0 : Number(raw);
+    contractsMap[cid] = num;
+    totalWt += num;
+    if (num > 0) {
+      activeCid = cid;
+      nonZeroCount++;
+    }
+  });
+
+  const targetRecords = getModalTargetRecords(periodKey, 'mat');
+
+  if (!newPNum && totalWt > 0 && String(periodKey).startsWith('UNBILLED__')) {
+    newPNum = 1;
+  }
+
+  if (!newPNum) {
+    targetRecords.forEach((r, i) => {
+      r.mat_period = null;
+      delete r.mat_manual_wts;
+      r.mat_note = (i === 0) ? newNote : '';
+    });
+    if (appState.periodMat[periodKey]) {
+      delete appState.periodMat[periodKey];
+    }
+    closeMatPeriodModal();
+    saveState();
+    showToast('已設為「未請款 (無期別)」，請款重量已設為 0 kg！');
+    return;
+  }
+
+  // 僅針對此點擊的連續合併區塊更新，絕不覆蓋其他不連續區塊
+  targetRecords.forEach((r, i) => {
+    r.mat_period = newPNum;
+    if (nonZeroCount === 1 && activeCid) {
+      r.mat_contract = activeCid;
+    }
+    r.mat_manual_wts = { ...contractsMap };
+    r.mat_note = (i === 0) ? newNote : '';
+  });
+
+  const spanKey = targetRecords.length > 0 ? `SPAN__mat__${targetRecords[0].id}` : String(periodKey);
+  appState.periodMat[spanKey] = {
+    wt: totalWt,
+    contracts: { ...contractsMap },
+    note: newNote
+  };
+
+  closeMatPeriodModal();
+  saveState();
+  showToast(`已儲存第 ${newPNum} 期供料廠商合約請款設定（請款重量：${formatNumber(totalWt)} kg）！`);
+}
+
+// ==================== 原始車趟查看彈窗 ====================
+function viewTrucks(id) {
+  const rec = appState.records.find(r => r.id === id);
+  if (!rec) return;
+
+  const totalFabLoss = calcRecordFabLoss(rec);
+  document.getElementById('modal-view-title').innerText = `🔍 車趟磅單原始憑據：${rec.position} (${rec.date})`;
+  const container = document.getElementById('modal-view-content');
+  let html = `
+    <div style="background:#eff6ff;padding:10px;border-radius:6px;margin-bottom:12px;border:1px solid #bfdbfe;font-size:13px;display:flex;gap:14px;flex-wrap:wrap;">
+      <div>進場日期：<strong>${rec.date}</strong></div>
+      <div>樓層：<strong>${rec.floor}</strong></div>
+      <div>出廠重：<strong>${formatNumber(rec.inv_wt)} kg</strong></div>
+      <div>過磅重：<strong>${formatNumber(rec.scale_wt)} kg</strong></div>
+      <div>取最小：<strong style="color:#16a34a;">${formatNumber(rec.min_wt)} kg</strong></div>
+      <div>加工損耗：<strong style="color:#7c3aed;">${formatNumber(totalFabLoss)} kg</strong></div>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th class="text-center">車次</th>
+            <th class="text-center">車牌</th>
+            <th class="text-right">直料重 (kg)</th>
+            <th class="text-right">彎料重 (kg)</th>
+            <th class="text-right">加工料重 (kg)</th>
+            <th class="text-right" style="color:#15803d;">地磅實磅重 (kg)</th>
+            <th class="text-right">磅差 (kg)</th>
+            <th class="text-right" style="color:#7c3aed;">加工損耗 (kg)</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+  (rec.trucks || []).forEach(t => {
+    const truckInv = (t.straight_wt || 0) + (t.bend_wt || 0);
+    const truckDiff = (t.scale_wt || 0) - truckInv;
+    const truckFabLoss = calcTruckFabLoss(t);
+    html += `
+      <tr>
+        <td class="text-center">第 ${t.trip} 車</td>
+        <td class="text-center"><strong>${t.plate || '-'}</strong></td>
+        <td class="text-right">${formatNumber(t.straight_wt)}</td>
+        <td class="text-right">${formatNumber(t.bend_wt)}</td>
+        <td class="text-right">${formatNumber(t.fab_wt)}</td>
+        <td class="text-right" style="font-weight:700;color:#15803d;">${formatNumber(t.scale_wt)}</td>
+        <td class="text-right ${truckDiff < 0 ? 'col-deduct' : ''}">${(truckDiff > 0 ? '+' : '') + formatNumber(truckDiff)}</td>
+        <td class="text-right" style="font-weight:700;color:#7c3aed;">${formatNumber(truckFabLoss)}</td>
+      </tr>
+    `;
+  });
+  html += `</tbody></table></div>`;
+  container.innerHTML = html;
+  document.getElementById('modal-view-trucks').classList.add('active');
+}
+
+function closeViewTrucksModal() { document.getElementById('modal-view-trucks').classList.remove('active'); }
+
+// ==================== 專案設定與備份還原 ====================
+function openSettingsModal() {
+  document.getElementById('cfg_project_name').value = appState.config.projectName;
+  document.getElementById('cfg_supplier_name').value = appState.config.supplierName;
+  document.getElementById('cfg_subcontractor_name').value = appState.config.subcontractorName;
+  document.getElementById('modal-settings').classList.add('active');
+}
+function closeSettingsModal() { document.getElementById('modal-settings').classList.remove('active'); }
+function saveSettings() {
+  appState.config.projectName = document.getElementById('cfg_project_name').value.trim() || '未命名專案';
+  appState.config.supplierName = document.getElementById('cfg_supplier_name').value.trim() || '鋼筋供料商';
+  appState.config.subcontractorName = document.getElementById('cfg_subcontractor_name').value.trim() || '紮筋包商';
+  closeSettingsModal();
+  saveState();
+  showToast('專案與預設廠商設定已儲存！');
+}
+
+function openBackupModal() { document.getElementById('modal-backup').classList.add('active'); }
+function closeBackupModal() { document.getElementById('modal-backup').classList.remove('active'); }
+function downloadBackupJSON() {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `鋼筋系統備份_${appState.config.projectName}_${new Date().toISOString().substring(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 200);
+  showToast('已匯出 JSON 備份檔');
+}
+function importBackupJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    try {
+      const data = JSON.parse(event.target.result);
+      if (data.records && Array.isArray(data.records)) {
+        appState = data;
+        ensureContractsInitialized();
+        saveState();
+        closeBackupModal();
+        showToast('備份還原成功！');
+      } else { showToast('JSON 格式不符！', 'error'); }
+    } catch(err) { showToast('解析失敗：' + err.message, 'error'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+function resetDefaultData() {
+  openConfirmModal(
+    '重置為預設示範資料',
+    '確定要重置為預設示範工程資料嗎？所有同期合併與期別將還原為標準版。',
+    () => {
+      appState.records = JSON.parse(JSON.stringify(INITIAL_DATA));
+      appState.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      appState.tieContracts = JSON.parse(JSON.stringify(DEFAULT_TIE_CONTRACTS));
+      appState.matContracts = JSON.parse(JSON.stringify(DEFAULT_MAT_CONTRACTS));
+      appState.periodTie = JSON.parse(JSON.stringify(DEFAULT_PERIOD_TIE));
+      appState.periodMat = JSON.parse(JSON.stringify(DEFAULT_PERIOD_MAT));
+      saveState();
+      closeBackupModal();
+      showToast('已成功重置為原始示範資料！');
+    }
+  );
+}
+
+// ==================== 圖6修復：匯出完整 Excel (.xlsx / .xls / 一鍵複製貼上) ====================
+function closeExportExcelModal() {
+  document.getElementById('modal-export-excel').classList.remove('active');
+}
+
+function exportCompleteExcel() {
+  ensureContractsInitialized();
+  // 先開啟匯出中心彈窗，並自動觸發下載
+  document.getElementById('modal-export-excel').classList.add('active');
+  triggerExcelDownload('xlsx');
+}
+
+function triggerExcelDownload(format) {
+  ensureContractsInitialized();
+  const filtered = getFilteredRecords();
+  const tieContracts = appState.tieContracts || [];
+  const matContracts = appState.matContracts || [];
+  const projName = (appState.config && appState.config.projectName) ? appState.config.projectName : '專案';
+  const dateStr = new Date().toISOString().substring(0, 10);
+
+  if (format === 'xlsx' && typeof XLSX !== 'undefined') {
+    try {
+      const wb = XLSX.utils.book_new();
+
+      // 1. 建立【工地進貨統計】AOA 與合併格
+      const detBuilt = buildDetailsSheetAOA(filtered);
+      const wsDet = XLSX.utils.aoa_to_sheet(detBuilt.aoa);
+      wsDet['!merges'] = detBuilt.merges;
+      wsDet['!cols'] = detBuilt.cols;
+      XLSX.utils.book_append_sheet(wb, wsDet, "工地進貨統計");
+
+      // 2. 建立【鋼筋綁紮請款表】AOA 與合併格
+      const tieBuilt = buildTieSheetAOA(filtered, tieContracts);
+      const wsTie = XLSX.utils.aoa_to_sheet(tieBuilt.aoa);
+      wsTie['!merges'] = tieBuilt.merges;
+      wsTie['!cols'] = tieBuilt.cols;
+      XLSX.utils.book_append_sheet(wb, wsTie, "鋼筋綁紮請款表");
+
+      // 3. 建立【鋼筋廠商請款表】AOA 與合併格
+      const matBuilt = buildMatSheetAOA(filtered, matContracts);
+      const wsMat = XLSX.utils.aoa_to_sheet(matBuilt.aoa);
+      wsMat['!merges'] = matBuilt.merges;
+      wsMat['!cols'] = matBuilt.cols;
+      XLSX.utils.book_append_sheet(wb, wsMat, "鋼筋廠商請款表");
+
+      const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      downloadBlobFile(blob, `鋼筋管理計價系統_${projName}_${dateStr}.xlsx`);
+      showToast('已匯出並下載標準 Excel (.xlsx) 報表！');
+      return;
+    } catch (err) {
+      console.error('XLSX export fallback to XLS:', err);
+    }
+  }
+
+  // 相容 HTML-Table .xls 匯出（支援所有版本 Excel 完整框線、底色與 rowspan 合併儲存格）
+  const htmlContent = buildStyledHtmlExcelDocument(filtered, tieContracts, matContracts, projName);
+  const blob = new Blob(['\ufeff' + htmlContent], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  downloadBlobFile(blob, `鋼筋管理計價系統_${projName}_${dateStr}.xls`);
+  showToast('已匯出並下載 Excel (.xls) 報表！');
+}
+
+function downloadBlobFile(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.style.display = 'none';
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 400);
+}
+
+function buildTieSheetAOA(records, tieContracts) {
+  const headers = [
+    "項次", "進場日期", "樓層", "位置部位",
+    "進貨單重量 (kg)", "過磅重量 (kg)", "取最小 (kg)", "本期小計 (kg)",
+    ...tieContracts.map(c => `${c.name} (kg)`),
+    "請收期別", "扣款 / 驗收備註"
+  ];
+  const aoa = [headers];
+  const merges = [];
+
+  const pSpans = buildPeriodSpans(records, 'tie');
+  const pMap = {};
+  pSpans.forEach(sp => { pMap[sp.start] = sp; });
+
+  let totalInv = 0, totalScale = 0, totalMin = 0, totalPeriodSub = 0, totalBilledAll = 0;
+  const contractTotals = {};
+  tieContracts.forEach(c => { contractTotals[c.id] = 0; });
+
+  pSpans.forEach(sp => {
+    totalPeriodSub += sp.sumMin;
+    tieContracts.forEach(c => {
+      const v = Number(sp.contractWts[c.id]) || 0;
+      contractTotals[c.id] += v;
+      totalBilledAll += v;
+    });
+  });
+
+  const colPeriodSub = 7;
+  const colPeriodLabel = 8 + tieContracts.length;
+  const colNote = 9 + tieContracts.length;
+
+  records.forEach((r, idx) => {
+    const sheetRow = idx + 1;
+    totalInv += Number(r.inv_wt) || 0;
+    totalScale += Number(r.scale_wt) || 0;
+    totalMin += Number(r.min_wt) || 0;
+
+    const row = new Array(headers.length).fill("");
+    row[0] = idx + 1;
+    row[1] = r.date;
+    row[2] = r.floor;
+    row[3] = r.position;
+    row[4] = Number(r.inv_wt) || 0;
+    row[5] = Number(r.scale_wt) || 0;
+    row[6] = Number(r.min_wt) || 0;
+
+    if (pMap[idx]) {
+      const sp = pMap[idx];
+      row[colPeriodSub] = sp.sumMin;
+      tieContracts.forEach((c, cIdx) => {
+        row[8 + cIdx] = Number(sp.contractWts[c.id]) || 0;
+      });
+      row[colPeriodLabel] = sp.periodNum ? `第 ${sp.periodNum} 期` : "未請款";
+      row[colNote] = sp.note || "";
+
+      if (sp.span > 1) {
+        merges.push({ s: { r: sheetRow, c: colPeriodSub }, e: { r: sheetRow + sp.span - 1, c: colPeriodSub } });
+        tieContracts.forEach((c, cIdx) => {
+          merges.push({ s: { r: sheetRow, c: 8 + cIdx }, e: { r: sheetRow + sp.span - 1, c: 8 + cIdx } });
+        });
+        merges.push({ s: { r: sheetRow, c: colPeriodLabel }, e: { r: sheetRow + sp.span - 1, c: colPeriodLabel } });
+        merges.push({ s: { r: sheetRow, c: colNote }, e: { r: sheetRow + sp.span - 1, c: colNote } });
+      }
+    }
+
+    aoa.push(row);
+  });
+
+  // 合計列
+  const sumRow = new Array(headers.length).fill("");
+  sumRow[0] = "合計 (Total)";
+  sumRow[4] = totalInv;
+  sumRow[5] = totalScale;
+  sumRow[6] = totalMin;
+  sumRow[colPeriodSub] = totalPeriodSub;
+  tieContracts.forEach((c, cIdx) => {
+    sumRow[8 + cIdx] = contractTotals[c.id] || 0;
+  });
+  aoa.push(sumRow);
+
+  const cols = headers.map((h, i) => ({ wch: i === 3 ? 24 : (i >= 4 ? 16 : 12) }));
+  return { aoa, merges, cols };
+}
+
+function buildMatSheetAOA(records, matContracts) {
+  const headers = [
+    "項次", "進場日期", "樓層", "位置部位",
+    "進貨單重量 (kg)", "過磅重量 (kg)", "取最小 (kg)", "本期小計 (kg)",
+    ...matContracts.map(c => `${c.name} (kg)`),
+    "請款期別", "備註 / 差異說明"
+  ];
+  const aoa = [headers];
+  const merges = [];
+
+  const pSpans = buildPeriodSpans(records, 'mat');
+  const pMap = {};
+  pSpans.forEach(sp => { pMap[sp.start] = sp; });
+
+  let totalInv = 0, totalScale = 0, totalMin = 0, totalPeriodSub = 0, totalContractAll = 0;
+  const contractTotals = {};
+  matContracts.forEach(c => { contractTotals[c.id] = 0; });
+
+  pSpans.forEach(sp => {
+    totalPeriodSub += sp.sumMin;
+    matContracts.forEach(c => {
+      const v = Number(sp.contractWts[c.id]) || 0;
+      contractTotals[c.id] += v;
+      totalContractAll += v;
+    });
+  });
+
+  const colPeriodSub = 7;
+  const colPeriodLabel = 8 + matContracts.length;
+  const colNote = 9 + matContracts.length;
+
+  records.forEach((r, idx) => {
+    const sheetRow = idx + 1;
+    totalInv += Number(r.inv_wt) || 0;
+    totalScale += Number(r.scale_wt) || 0;
+    totalMin += Number(r.min_wt) || 0;
+
+    const row = new Array(headers.length).fill("");
+    row[0] = idx + 1;
+    row[1] = r.date;
+    row[2] = r.floor;
+    row[3] = r.position;
+    row[4] = Number(r.inv_wt) || 0;
+    row[5] = Number(r.scale_wt) || 0;
+    row[6] = Number(r.min_wt) || 0;
+
+    if (pMap[idx]) {
+      const sp = pMap[idx];
+      row[colPeriodSub] = sp.sumMin;
+      matContracts.forEach((c, cIdx) => {
+        row[8 + cIdx] = Number(sp.contractWts[c.id]) || 0;
+      });
+      row[colPeriodLabel] = sp.periodNum ? `第 ${sp.periodNum} 期` : "未請款";
+      row[colNote] = sp.note || "";
+
+      if (sp.span > 1) {
+        merges.push({ s: { r: sheetRow, c: colPeriodSub }, e: { r: sheetRow + sp.span - 1, c: colPeriodSub } });
+        matContracts.forEach((c, cIdx) => {
+          merges.push({ s: { r: sheetRow, c: 8 + cIdx }, e: { r: sheetRow + sp.span - 1, c: 8 + cIdx } });
+        });
+        merges.push({ s: { r: sheetRow, c: colPeriodLabel }, e: { r: sheetRow + sp.span - 1, c: colPeriodLabel } });
+        merges.push({ s: { r: sheetRow, c: colNote }, e: { r: sheetRow + sp.span - 1, c: colNote } });
+      }
+    }
+
+    aoa.push(row);
+  });
+
+  const sumRow = new Array(headers.length).fill("");
+  sumRow[0] = "合計 (Total)";
+  sumRow[4] = totalInv;
+  sumRow[5] = totalScale;
+  sumRow[6] = totalMin;
+  sumRow[colPeriodSub] = totalPeriodSub;
+  matContracts.forEach((c, cIdx) => {
+    sumRow[8 + cIdx] = contractTotals[c.id] || 0;
+  });
+  aoa.push(sumRow);
+
+  const diff = totalMin - totalContractAll;
+  const diffPct = totalMin ? (diff / totalMin * 100).toFixed(1) : 0;
+  const diffRow = new Array(headers.length).fill("");
+  diffRow[0] = "篩選計價差異量 (取小 - 各合約請款總和)";
+  diffRow[colPeriodSub] = diff;
+  diffRow[colPeriodLabel] = `差異率: ${diffPct}%`;
+  aoa.push(diffRow);
+
+  const cols = headers.map((h, i) => ({ wch: i === 3 ? 24 : (i >= 4 ? 16 : 12) }));
+  return { aoa, merges, cols };
+}
+
+function buildDetailsSheetAOA(records) {
+  const headers = [
+    "項次", "進場日期", "樓層", "結構位置部位", "車次總數",
+    "出廠單重 (kg)", "過磅實磅 (kg)", "取最小 (kg)", "磅差 (kg)", "加工損耗 (kg)",
+    "樓層鋼筋重量小計 (kg)"
+  ];
+  const aoa = [headers];
+  const merges = [];
+
+  const fSpans = [];
+  let fi = 0;
+  while (fi < records.length) {
+    const fl = records[fi].floor;
+    let fj = fi;
+    let sFl = 0;
+    while (fj < records.length && records[fj].floor === fl) {
+      sFl += (Number(records[fj].min_wt) || 0);
+      fj++;
+    }
+    fSpans.push({ start: fi, span: fj - fi, floor: fl, sumFloor: sFl });
+    fi = fj;
+  }
+  const fMap = {};
+  fSpans.forEach(sf => { fMap[sf.start] = sf; });
+
+  let totalTrucks = 0, totalInv = 0, totalScale = 0, totalMin = 0, totalDiff = 0, totalFab = 0;
+
+  records.forEach((r, idx) => {
+    const sheetRow = idx + 1;
+    const tCount = (r.trucks || []).length;
+    const inv = Number(r.inv_wt) || 0;
+    const scale = Number(r.scale_wt) || 0;
+    const min = Number(r.min_wt) || 0;
+    const diff = scale - inv;
+    const fabLoss = calcRecordFabLoss(r);
+
+    totalTrucks += tCount;
+    totalInv += inv;
+    totalScale += scale;
+    totalMin += min;
+    totalDiff += diff;
+    totalFab += fabLoss;
+
+    let floorSubVal = "";
+    if (fMap[idx]) {
+      const sf = fMap[idx];
+      floorSubVal = sf.sumFloor;
+      if (sf.span > 1) {
+        merges.push({ s: { r: sheetRow, c: 10 }, e: { r: sheetRow + sf.span - 1, c: 10 } });
+      }
+    }
+
+    aoa.push([
+      idx + 1,
+      r.date,
+      r.floor,
+      r.position,
+      `${tCount} 車`,
+      inv,
+      scale,
+      min,
+      diff,
+      fabLoss,
+      floorSubVal
+    ]);
+  });
+
+  aoa.push([
+    `合計 (共 ${records.length} 筆部位)`,
+    "",
+    "",
+    "",
+    `${totalTrucks} 車`,
+    totalInv,
+    totalScale,
+    totalMin,
+    totalDiff,
+    totalFab,
+    totalMin
+  ]);
+
+  const cols = [
+    { wch: 10 }, { wch: 14 }, { wch: 10 }, { wch: 24 }, { wch: 12 },
+    { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 16 },
+    { wch: 18 }
+  ];
+  return { aoa, merges, cols };
+}
+
+function getCleanTableHtmlForExport(tableId) {
+  const orig = document.getElementById(tableId);
+  if (!orig) return '';
+  const clone = orig.cloneNode(true);
+  clone.querySelectorAll('.no-print').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+  clone.querySelectorAll('th, td').forEach(cell => {
+    cell.style.border = '1px solid #94a3b8';
+    cell.style.padding = '6px 8px';
+  });
+  return clone.outerHTML;
+}
+
+function buildStyledHtmlExcelDocument(records, tieContracts, matContracts, projName) {
+  const tieHtml = getCleanTableHtmlForExport('table-tie');
+  const matHtml = getCleanTableHtmlForExport('table-material');
+  const detHtml = getCleanTableHtmlForExport('table-details-list');
+
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: "Microsoft JhengHei", sans-serif; font-size: 11pt; }
+  h2 { color: #1e3a8a; margin-top: 20px; margin-bottom: 6px; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 24px; }
+  th { background-color: #1e3a8a; color: #ffffff; font-weight: bold; text-align: center; border: 1px solid #475569; padding: 6px; }
+  td { border: 1px solid #94a3b8; padding: 6px; vertical-align: middle; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+</style>
+</head>
+<body>
+  <h2>【${projName}】1. 鋼筋綁紮請款表 (供業主審核)</h2>
+  ${tieHtml}
+  <h2>【${projName}】2. 鋼筋廠商請款表 (供業主審核)</h2>
+  ${matHtml}
+  <h2>【${projName}】3. 工地進貨統計</h2>
+  ${detHtml}
+</body>
+</html>`;
+}
+
+function copyTableForExcel(tableId, labelName) {
+  const html = getCleanTableHtmlForExport(tableId);
+  if (!html) return;
+  const tempDiv = document.createElement('div');
+  tempDiv.style.position = 'fixed';
+  tempDiv.style.left = '-9999px';
+  tempDiv.style.top = '0';
+  tempDiv.innerHTML = html;
+  document.body.appendChild(tempDiv);
+
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(tempDiv);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    document.execCommand('copy');
+    sel.removeAllRanges();
+    showToast(`已複製【${labelName}】！請直接至 Excel 按 Ctrl+V 貼上。`);
+  } catch (e) {
+    showToast('複製失敗，請使用下載按鈕匯出檔案', 'error');
+  } finally {
+    document.body.removeChild(tempDiv);
+  }
+}
+
+window.onload = initApp;
+</script>
+
+</body>
+</html>

@@ -700,7 +700,7 @@ tr:hover { background: #f1f5f9; }
 
       <div id="cm_info_banner" style="background:#f0f9ff;padding:12px 14px;border-radius:8px;border:1px solid #bae6fd;font-size:12px;color:#0f172a;">
         <strong style="color:#0369a1;display:block;margin-bottom:3px;">💡 多廠商 / 多合約分欄計價說明：</strong>
-        <span>當同一建案依不同時間、不同噸數簽訂兩份或多份合約（例如：<strong>鉅輝合約C03</strong>、<strong>鉅輝合約C0301</strong> 或不同期施工包商合約）時，新增後系統會自動在請款表中<strong>並排新增獨立合約欄位</strong>，方便業主與工務逐期勾稽各合約請款數量與總額！</span>
+        <span>當同一建案依不同時間、不同噸數簽訂兩份或多份合約（例如：<strong>供料商A-合約01</strong>、<strong>供料商A-合約02</strong> 或不同期施工包商合約）時，新增後系統會自動在請款表中<strong>並排新增獨立合約欄位</strong>，方便業主與工務逐期勾稽各合約請款數量與總額！</span>
       </div>
 
       <!-- Add / Edit Contract Form -->
@@ -712,7 +712,7 @@ tr:hover { background: #f1f5f9; }
         <div class="form-grid">
           <div class="form-group" style="grid-column: span 2;">
             <label>廠商 / 合約顯示名稱 <span style="color:#b91c1c;">*</span> (將顯示於表格欄位標題)</label>
-            <input type="text" id="cm_name" class="form-control" placeholder="例如：鉅輝合約C0301 或 紮筋包商A(第二期合約)">
+            <input type="text" id="cm_name" class="form-control" placeholder="例如：供料商A-合約02 或 紮筋包商A(第二期合約)">
           </div>
           <div class="form-group">
             <label>簽約總量上限 (kg) <span style="color:#94a3b8;font-weight:400;">(選填，可核算餘額)</span></label>
@@ -720,7 +720,7 @@ tr:hover { background: #f1f5f9; }
           </div>
           <div class="form-group">
             <label>簽約日期 / 備註說明 <span style="color:#94a3b8;font-weight:400;">(選填)</span></label>
-            <input type="text" id="cm_note" class="form-control" placeholder="例如：2026/09 續簽 500噸">
+            <input type="text" id="cm_note" class="form-control" placeholder="例如：2026/06 續簽 500噸">
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px;">
@@ -764,7 +764,7 @@ tr:hover { background: #f1f5f9; }
     </div>
     <div class="modal-body">
       <div class="form-grid">
-        <div class="form-group"><label>進場日期</label><input type="date" id="form_date" class="form-control" value="2026-10-15"></div>
+        <div class="form-group"><label>進場日期</label><input type="date" id="form_date" class="form-control" value="2026-06-01"></div>
         <div class="form-group"><label>樓層 (如 基礎, B3F, 1F)</label><input type="text" id="form_floor" class="form-control" placeholder="如：B1F"></div>
         <div class="form-group"><label>結構位置部位名稱</label><input type="text" id="form_position" class="form-control" placeholder="如：1FL樑版"></div>
         <div class="form-group"><label>分層結構統計群組</label><input type="text" id="form_group" class="form-control" placeholder="如：1F 或 基礎"></div>
@@ -945,11 +945,11 @@ tr:hover { background: #f1f5f9; }
       <div style="background:#f8fafc;padding:12px 14px;border-radius:8px;border:1px solid var(--border-light);font-size:13px;">
         <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
           <span style="color:#64748b;">調整項目：</span>
-          <strong id="row_period_item_info" style="color:#1e293b;font-size:14px;">項次 8：B3F 柱筋-1、2區</strong>
+          <strong id="row_period_item_info" style="color:#1e293b;font-size:14px;">項次 8：B3F 柱筋-A/B區</strong>
         </div>
         <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
           <span style="color:#64748b;">進場日期 / 取最小重量：</span>
-          <span><strong id="row_period_date">2026-08-17</strong> ｜ <strong id="row_period_wt" style="color:#16a34a;">18,690 kg</strong></span>
+          <span><strong id="row_period_date">2026-03-15</strong> ｜ <strong id="row_period_wt" style="color:#16a34a;">20,400 kg</strong></span>
         </div>
         <div style="display:flex;justify-content:space-between;">
           <span style="color:#64748b;">目前歸屬合約與期別：</span>
@@ -1165,7 +1165,7 @@ function safeSetStorage(key, val) {
   try { localStorage.setItem(key, val); } catch (e) {}
 }
 
-// ==================== 加工損耗計算公式 (圖8規範) ====================
+// ==================== 加工損耗計算公式 ====================
 // 計算條件：如果有一車，只有直料與加工料 (直料 > 0 且 加工料 > 0 且 彎料 === 0)，則 直料 - 加工料
 function calcTruckFabLoss(t) {
   if (!t) return 0;
@@ -1199,34 +1199,34 @@ const DEFAULT_MAT_CONTRACTS = [
 ];
 
 const RAW_DATA = [
-  {"d":"2026-06-05","f":"基礎","p":"FS柱續接-1、2區","g":"基礎","i":21440,"s":20820,"m":20820,"tp":1,"tn":"本期預扣2,000kg","mp":1,"mn":"","t":[[1,"TRK-0108",21440,0,20650,20820]]},
-  {"d":"2026-07-10","f":"基礎","p":"FS下層板筋-1區、2區","g":"","i":87650,"s":87670,"m":87650,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0102",43880,0,0,43920],[2,"TRK-0111",43770,0,0,43750]]},
-  {"d":"2026-07-14","f":"基礎","p":"FS樑筋1","g":"","i":40460,"s":40490,"m":40460,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0102",0,40460,0,40490]]},
-  {"d":"2026-07-16","f":"基礎","p":"FS樑筋2","g":"","i":58570,"s":58530,"m":58530,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0110",0,30850,0,30850],[2,"TRK-0102",2750,24970,0,27680]]},
-  {"d":"2026-07-18","f":"基礎","p":"FS上層板筋-1、2區","g":"","i":38730,"s":38710,"m":38710,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0105",38730,0,0,38710]]},
-  {"d":"2026-07-24","f":"基礎","p":"FS補料","g":"","i":2570,"s":2580,"m":2570,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0109",2570,0,0,2580]]},
-  {"d":"2026-08-05","f":"基礎","p":"BS版","g":"","i":60460,"s":60440,"m":60440,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0105",32110,0,0,32050],[2,"TRK-0102",28350,0,0,28390]]},
-  {"d":"2026-08-17","f":"B3F","p":"B3F柱筋-1、2區","g":"B3F","i":19320,"s":18690,"m":18690,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0108",19320,0,18660,18690]]},
-  {"d":"2026-08-20","f":"B3F","p":"B3F柱牆水箱.-1、2區","g":"","i":85730,"s":85680,"m":85680,"tp":2,"tn":"本期預扣10kg","mp":2,"mn":"","t":[[1,"TRK-0106",39250,0,0,39190],[2,"TRK-0107",46480,0,0,46490]]},
-  {"d":"2026-09-05","f":"B3F","p":"B2FL樑版","g":"","i":87480,"s":87550,"m":87480,"tp":3,"tn":"","mp":3,"mn":"","t":[[1,"TRK-0104",40920,0,0,40940],[2,"TRK-0105",46560,0,0,46610]]},
-  {"d":"2026-09-18","f":"B2F","p":"B2F柱牆","g":"B2F","i":86360,"s":85850,"m":85850,"tp":4,"tn":"","mp":4,"mn":"","t":[[1,"TRK-0102",33120,0,0,33190],[2,"TRK-0101",32130,0,0,32050],[3,"TRK-0103",21110,0,20590,20610]]},
-  {"d":"2026-10-05","f":"B2F","p":"B1FL樑版","g":"","i":92900,"s":92920,"m":92900,"tp":5,"tn":"","mp":5,"mn":"","t":[[1,"TRK-0101",43680,0,0,43670],[2,"TRK-0102",49220,0,0,49250]]}
+  {"d":"2026-01-10","f":"基礎","p":"FS柱續接-A/B區","g":"基礎","i":22000,"s":21400,"m":21400,"tp":1,"tn":"本期預扣2,000kg","mp":1,"mn":"","t":[[1,"TRK-0108",22000,0,21300,21400]]},
+  {"d":"2026-01-22","f":"基礎","p":"FS下層版筋-A/B區","g":"","i":84000,"s":84060,"m":84000,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0102",42500,0,0,42540],[2,"TRK-0111",41500,0,0,41520]]},
+  {"d":"2026-01-28","f":"基礎","p":"FS地樑鋼筋-1","g":"","i":38500,"s":38540,"m":38500,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0102",0,38500,0,38540]]},
+  {"d":"2026-02-04","f":"基礎","p":"FS地樑鋼筋-2","g":"","i":56000,"s":55920,"m":55920,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0110",0,30000,0,29980],[2,"TRK-0102",4000,22000,0,25940]]},
+  {"d":"2026-02-12","f":"基礎","p":"FS上層版筋-A/B區","g":"","i":36000,"s":35960,"m":35960,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0105",36000,0,0,35960]]},
+  {"d":"2026-02-18","f":"基礎","p":"FS零星補料","g":"","i":3200,"s":3220,"m":3200,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0109",3200,0,0,3220]]},
+  {"d":"2026-03-02","f":"基礎","p":"BS版鋼筋","g":"","i":58000,"s":57950,"m":57950,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0105",30500,0,0,30480],[2,"TRK-0102",27500,0,0,27470]]},
+  {"d":"2026-03-15","f":"B3F","p":"B3F柱筋-A/B區","g":"B3F","i":21000,"s":20400,"m":20400,"tp":1,"tn":"","mp":1,"mn":"","t":[[1,"TRK-0108",21000,0,20350,20400]]},
+  {"d":"2026-03-26","f":"B3F","p":"B3F柱牆與水箱-A/B區","g":"","i":82000,"s":81920,"m":81920,"tp":2,"tn":"本期預扣500kg","mp":2,"mn":"","t":[[1,"TRK-0106",39000,0,0,38950],[2,"TRK-0107",43000,0,0,42970]]},
+  {"d":"2026-04-10","f":"B3F","p":"B2FL樑版鋼筋","g":"","i":85000,"s":85080,"m":85000,"tp":3,"tn":"","mp":3,"mn":"","t":[[1,"TRK-0104",41000,0,0,41030],[2,"TRK-0105",44000,0,0,44050]]},
+  {"d":"2026-04-25","f":"B2F","p":"B2F柱牆鋼筋","g":"B2F","i":88000,"s":87450,"m":87450,"tp":4,"tn":"","mp":4,"mn":"","t":[[1,"TRK-0102",34000,0,0,34040],[2,"TRK-0101",32000,0,0,31960],[3,"TRK-0103",22000,0,21420,21450]]},
+  {"d":"2026-05-15","f":"B2F","p":"B1FL樑版鋼筋","g":"","i":90000,"s":90050,"m":90000,"tp":5,"tn":"","mp":5,"mn":"","t":[[1,"TRK-0101",44000,0,0,44020],[2,"TRK-0102",46000,0,0,46030]]}
 ];
 
 const DEFAULT_PERIOD_TIE = {
-  1: { wt: 327870, contracts: { "tie_c1": 327870 }, note: "本期預扣2,000kg" },
-  2: { wt: 85680, contracts: { "tie_c1": 85680 }, note: "本期預扣10kg" },
-  3: { wt: 87480, contracts: { "tie_c1": 87480 }, note: "" },
-  4: { wt: 85850, contracts: { "tie_c1": 85850 }, note: "" },
-  5: { wt: 92900, contracts: { "tie_c1": 92900 }, note: "" }
+  1: { wt: 317330, contracts: { "tie_c1": 317330 }, note: "本期預扣2,000kg" },
+  2: { wt: 81920, contracts: { "tie_c1": 81920 }, note: "本期預扣500kg" },
+  3: { wt: 85000, contracts: { "tie_c1": 85000 }, note: "" },
+  4: { wt: 87450, contracts: { "tie_c1": 87450 }, note: "" },
+  5: { wt: 90000, contracts: { "tie_c1": 90000 }, note: "" }
 };
 
 const DEFAULT_PERIOD_MAT = {
-  1: { wt: 327870, contracts: { "mat_c1": 327870 }, note: "" },
-  2: { wt: 85680, contracts: { "mat_c1": 85680 }, note: "" },
-  3: { wt: 174500, contracts: { "mat_c1": 174500 }, note: "" },
-  4: { wt: 85850, contracts: { "mat_c1": 85850 }, note: "" },
-  5: { wt: 92900, contracts: { "mat_c1": 92900 }, note: "" }
+  1: { wt: 317330, contracts: { "mat_c1": 317330 }, note: "" },
+  2: { wt: 81920, contracts: { "mat_c1": 81920 }, note: "" },
+  3: { wt: 165000, contracts: { "mat_c1": 165000 }, note: "" },
+  4: { wt: 87450, contracts: { "mat_c1": 87450 }, note: "" },
+  5: { wt: 90000, contracts: { "mat_c1": 90000 }, note: "" }
 };
 
 const INITIAL_DATA = RAW_DATA.map((x, idx) => ({
@@ -1682,7 +1682,7 @@ function formatNumber(num) {
   return Number(num).toLocaleString();
 }
 
-// 依圖4、圖5、圖7要求：下拉選單改為篩選「樓層」
+// 動態填充各分頁「樓層」下拉篩選選單
 function populateFloorSelects() {
   const floors = Array.from(new Set((appState.records || []).map(r => r.floor))).filter(Boolean);
   document.querySelectorAll('.f-floor-select').forEach(sel => {
@@ -1748,7 +1748,7 @@ function renderAllTables() {
   renderDetailsListTable(filtered);
 }
 
-// 依圖2、圖3要求：目前綁紮/供料廠商合約欄位取消進入新增/管理功能與重複按鈕，僅純顯示合約名稱
+// 渲染各分頁上方「目前啟用合約欄位」純顯示標籤列
 function renderContractPillsBar(kind) {
   const bar = document.getElementById(kind === 'mat' ? 'mat-contracts-bar' : 'tie-contracts-bar');
   if (!bar) return;
@@ -2125,7 +2125,7 @@ function renderMaterialTable(records) {
   document.getElementById('m_mat_diff_sub').innerText = `計價差異率: ${diffPct}% (${diff >= 0 ? '實收足額' : '請款超出實收'})`;
 }
 
-// ==================== TAB 3: 工地進貨統計 (含圖7最下方統計結果 & 圖8加工損耗公式) ====================
+// ==================== TAB 3: 工地進貨統計 (含底部統計合計列與加工損耗計算) ====================
 function renderDetailsListTable(records) {
   const tbody = document.getElementById('tbody-details-list');
   tbody.innerHTML = '';
@@ -2160,7 +2160,7 @@ function renderDetailsListTable(records) {
     const scaleWt = Number(rec.scale_wt) || 0;
     const minWt = Number(rec.min_wt) || 0;
     const diff = scaleWt - invWt;
-    // 圖8：如果有一車，只有直料與加工料，則直料 - 加工料
+    // 加工損耗：僅針對單車同時有直料與加工料且無彎料者計算 (直料 - 加工料)
     const fabLoss = calcRecordFabLoss(rec);
 
     totalTrucks += truckCount;
@@ -2206,7 +2206,7 @@ function renderDetailsListTable(records) {
     tbody.innerHTML = '<tr><td colspan="12" class="text-center" style="padding:20px;color:#64748b;">查無符合篩選條件的工地進貨統計明細</td></tr>';
   }
 
-  // 更新圖7最下方數據統計結果列
+  // 更新表格底部數據統計結果列
   const elCount = document.getElementById('det_total_count');
   const elTrucks = document.getElementById('det_total_trucks');
   const elInv = document.getElementById('det_total_inv');
@@ -2244,8 +2244,8 @@ function openContractManagerModal(kind, focusNew) {
   const quickPresets = document.getElementById('cm_quick_presets');
   if (isMat) {
     quickPresets.innerHTML = `快速範例：
-      <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('鉅輝合約C03')">鉅輝合約C03</button>
-      <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('鉅輝合約C0301')">鉅輝合約C0301</button>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('供料商A-合約01')">供料商A-合約01</button>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('供料商A-合約02')">供料商A-合約02</button>
       <button type="button" class="btn btn-sm btn-secondary" onclick="fillContractPreset('供料商B-追加合約')">供料商B-追加合約</button>
     `;
   } else {
@@ -2642,7 +2642,7 @@ function deleteRecord(id) {
   });
 }
 
-// ==================== 圖1修復：項次單一期別與歸屬合約調整彈窗 (獨立區塊不覆蓋) ====================
+// ==================== 項次單一期別與歸屬合約調整彈窗 (獨立區塊不覆蓋) ====================
 // 找出某筆紀錄目前所在的連續合併區塊 (Span)
 function findContiguousSpanForRecord(recId, kind) {
   const spans = buildPeriodSpans(appState.records || [], kind);
@@ -2904,18 +2904,18 @@ function resetPeriodAllocation() {
       });
 
       appState.periodMat = {};
-      appState.periodMat[1] = { wt: 327870, contracts: { [firstMatId]: 327870 }, note: "" };
-      appState.periodMat[2] = { wt: 85680, contracts: { [firstMatId]: 85680 }, note: "" };
-      appState.periodMat[3] = { wt: 174500, contracts: { [firstMatId]: 174500 }, note: "" };
-      appState.periodMat[4] = { wt: 85850, contracts: { [firstMatId]: 85850 }, note: "" };
-      appState.periodMat[5] = { wt: 92900, contracts: { [firstMatId]: 92900 }, note: "" };
+      appState.periodMat[1] = { wt: 317330, contracts: { [firstMatId]: 317330 }, note: "" };
+      appState.periodMat[2] = { wt: 81920, contracts: { [firstMatId]: 81920 }, note: "" };
+      appState.periodMat[3] = { wt: 165000, contracts: { [firstMatId]: 165000 }, note: "" };
+      appState.periodMat[4] = { wt: 87450, contracts: { [firstMatId]: 87450 }, note: "" };
+      appState.periodMat[5] = { wt: 90000, contracts: { [firstMatId]: 90000 }, note: "" };
 
       appState.periodTie = {};
-      appState.periodTie[1] = { wt: 327870, contracts: { [firstTieId]: 327870 }, note: "本期預扣2,000kg" };
-      appState.periodTie[2] = { wt: 85680, contracts: { [firstTieId]: 85680 }, note: "本期預扣10kg" };
-      appState.periodTie[3] = { wt: 87480, contracts: { [firstTieId]: 87480 }, note: "" };
-      appState.periodTie[4] = { wt: 85850, contracts: { [firstTieId]: 85850 }, note: "" };
-      appState.periodTie[5] = { wt: 92900, contracts: { [firstTieId]: 92900 }, note: "" };
+      appState.periodTie[1] = { wt: 317330, contracts: { [firstTieId]: 317330 }, note: "本期預扣2,000kg" };
+      appState.periodTie[2] = { wt: 81920, contracts: { [firstTieId]: 81920 }, note: "本期預扣500kg" };
+      appState.periodTie[3] = { wt: 85000, contracts: { [firstTieId]: 85000 }, note: "" };
+      appState.periodTie[4] = { wt: 87450, contracts: { [firstTieId]: 87450 }, note: "" };
+      appState.periodTie[5] = { wt: 90000, contracts: { [firstTieId]: 90000 }, note: "" };
 
       saveState();
       showToast('已成功更新期別分配！項次 1～8 已合併進第 1 期。');
@@ -3428,7 +3428,7 @@ function resetDefaultData() {
   );
 }
 
-// ==================== 圖6修復：匯出完整 Excel (.xlsx / .xls / 一鍵複製貼上) ====================
+// ==================== 匯出完整 Excel (.xlsx / .xls / 一鍵複製貼上) ====================
 function closeExportExcelModal() {
   document.getElementById('modal-export-excel').classList.remove('active');
 }
